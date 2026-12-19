@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ML Playground</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar"><div class="wrap"><a class="home" href="/">ML Playground</a></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Novice → advanced</div>
+      <h1>Learn machine learning by seeing it, deriving it, then building it.</h1>
+      <p class="lede">Every module follows the same loop. You guess first, play with it, work through the maths
+        with each symbol linked to the picture, build it in code, break it on purpose, then explain it back.</p>
+      <ul class="goals">
+        <li>1 Predict</li><li>2 See</li><li>3 Derive</li><li>4 Build</li><li>5 Break</li><li>6 Check</li><li>7 Card</li>
+      </ul>
+    </section>
+
+    <div class="card" style="margin-top:28px">
+      <div class="row" style="justify-content:space-between">
+        <div><strong id="next-title">Next up</strong><div class="muted small" id="next-sub"></div></div>
+        <a id="next-link" class="btn primary" style="text-decoration:none">Continue →</a>
+      </div>
+    </div>
+
+    <div id="stages"></div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Running the playground</h3>
+      <p class="small">Hub (this page): <code>npm run dev --prefix hub</code> → <code>localhost:5173</code><br>
+        Notebooks (Build &amp; Break steps): <code>uv run marimo edit modules</code> → <code>localhost:2718</code><br>
+        GPU check: <code>uv run python lib/gpu_check.py</code></p>
+      <p class="small muted">In Claude Code, say “next module”, “show me &lt;thing&gt;”, or paste your teach-back. Claude reads <code>progress.md</code> and picks up where you left off.</p>
+    </div>
+  </main>
+  <footer class="wrap">Built with Claude. Progress in this page is saved in your browser; your real progress record is <code>progress.md</code>.</footer>
+  <script type="module" src="/src/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+data/*
+!data/.gitkeep
+hub/node_modules/
+hub/dist/
+__marimo__/
+.ipynb_checkpoints/
+*.pt
+*.ckpt
+runs/

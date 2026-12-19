@@ -1,0 +1,196 @@
+// Shared learning widgets: step progress, predict box, quiz, teach-back.
+// Everything is saved in localStorage under "mlp:<moduleId>".
+
+export const STEPS = [
+  ["predict", "Predict"],
+  ["see", "See"],
+  ["derive", "Derive"],
+  ["build", "Build"],
+  ["break", "Break"],
+  ["check", "Check"],
+  ["card", "Card"],
+];
+
+export function store(moduleId) {
+  const key = "mlp:" + moduleId;
+  const read = () => {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  };
+  return {
+    get: (k, d) => read()[k] ?? d,
+    set: (k, v) => {
+      const s = read(); s[k] = v;
+      localStorage.setItem(key, JSON.stringify(s));
+    },
+    all: read,
+  };
+}
+
+/** Step navigation pills in the top bar. Marks steps done and tracks the active section. */
+export function stepProgress(moduleId, navEl) {
+  const s = store(moduleId);
+  const listeners = [];
+  const render = () => {
+    const done = s.get("steps", {});
+    navEl.innerHTML = STEPS.map(([id, label], i) =>
+      `<a href="#${id}" data-step="${id}" class="${done[id] ? "done" : ""}"><span class="dot"></span>${i + 1} ${label}</a>`
+    ).join("");
+  };
+  render();
+
+  const obs = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      navEl.querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.step === e.target.id));
+    }
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  STEPS.forEach(([id]) => { const sec = document.getElementById(id); if (sec) obs.observe(sec); });
+
+  return {
+    done(step) {
+      const d = s.get("steps", {});
+      if (d[step]) return;
+      d[step] = true;
+      s.set("steps", d);
+      render();
+      listeners.forEach((f) => f(step));
+    },
+    isDone: (step) => !!s.get("steps", {})[step],
+    onDone: (f) => listeners.push(f),
+    store: s,
+  };
+}
+
+/**
+ * Predict box: the learner commits to an answer before seeing the explanation.
+ * cfg: { key, question, options: [html], correct, explain: html | (picked) => html, onAnswer }
+ */
+export function predict(el, cfg, s) {
+  el.classList.add("predict");
+  el.innerHTML = `<div class="q">${cfg.question}</div><div class="choices"></div><div class="reveal-slot"></div>`;
+  const choices = el.querySelector(".choices");
+  const slot = el.querySelector(".reveal-slot");
+  const buttons = cfg.options.map((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = opt;
+    b.addEventListener("click", () => answer(i));
+    choices.appendChild(b);
+    return b;
+  });
+  function answer(i, silent = false) {
+    buttons.forEach((b, j) => {
+      b.disabled = true;
+      b.classList.toggle("picked", j === i);
+      if (j === cfg.correct) b.classList.add("right");
+      else if (j === i) b.classList.add("wrong");
+    });
+    const ok = i === cfg.correct;
+    const body = typeof cfg.explain === "function" ? cfg.explain(i) : cfg.explain;
+    slot.innerHTML = `<div class="reveal callout ${ok ? "good" : "warn"}"><strong>${ok ? "Right." : "Not quite, and that's the point of guessing first."}</strong> ${body}</div>`;
+    if (s) s.set("predict:" + cfg.key, i);
+    cfg.onAnswer && cfg.onAnswer(i, ok, silent);
+  }
+  const prev = s?.get("predict:" + cfg.key);
+  if (prev !== undefined) answer(prev, true);
+}
+
+/**
+ * Quiz: several multiple-choice questions, each revealing a "why" after answering.
+ * cfg: { key, questions: [{ q, options, correct, why }], onComplete(score, total) }
+ */
+export function quiz(el, cfg, s) {
+  el.classList.add("quiz");
+  const saved = s?.get("quiz:" + cfg.key, {}) || {};
+  const answers = { ...saved };
+  const scoreEl = document.createElement("div");
+  scoreEl.className = "score";
+
+  cfg.questions.forEach((item, qi) => {
+    const box = document.createElement("div");
+    box.className = "quiz-item";
+    box.innerHTML = `<div class="q">${qi + 1}. ${item.q}</div><div class="choices"></div><div class="reveal-slot"></div>`;
+    const ch = box.querySelector(".choices");
+    const slot = box.querySelector(".reveal-slot");
+    const btns = item.options.map((opt, i) => {
+      const b = document.createElement("button");
+      b.className = "choice";
+      b.innerHTML = opt;
+      b.addEventListener("click", () => pick(i));
+      ch.appendChild(b);
+      return b;
+    });
+    function pick(i) {
+      answers[qi] = i;
+      btns.forEach((b, j) => {
+        b.disabled = true;
+        if (j === item.correct) b.classList.add("right");
+        else if (j === i) b.classList.add("wrong");
+      });
+      const ok = i === item.correct;
+      slot.innerHTML = `<div class="reveal callout ${ok ? "good" : "warn"}">${item.why}</div>`;
+      s?.set("quiz:" + cfg.key, answers);
+      update();
+    }
+    el.appendChild(box);
+    if (answers[qi] !== undefined) pick(answers[qi]);
+  });
+
+  const foot = document.createElement("div");
+  foot.style.marginTop = "18px";
+  foot.className = "row";
+  const reset = document.createElement("button");
+  reset.textContent = "Reset quiz";
+  reset.addEventListener("click", () => { s?.set("quiz:" + cfg.key, {}); location.reload(); });
+  foot.append(scoreEl, reset);
+  scoreEl.style.marginRight = "auto";
+  el.appendChild(foot);
+
+  function update() {
+    const n = Object.keys(answers).length;
+    const right = Object.entries(answers).filter(([qi, a]) => cfg.questions[qi].correct === a).length;
+    scoreEl.textContent = n < cfg.questions.length
+      ? `${n} / ${cfg.questions.length} answered`
+      : `Score: ${right} / ${cfg.questions.length}`;
+    if (n === cfg.questions.length) {
+      s?.set("score", { right, total: cfg.questions.length });
+      cfg.onComplete && cfg.onComplete(right, cfg.questions.length);
+    }
+  }
+  update();
+}
+
+/** Teach-back box: learner writes an explanation, copies a ready prompt for Claude. */
+export function teachBack(el, cfg, s) {
+  el.classList.add("teachback");
+  const saved = s?.get("teachback", "") || "";
+  el.innerHTML = `
+    <p>${cfg.prompt}</p>
+    <textarea placeholder="Write it in your own words. Rough is fine.">${saved.replace(/</g, "&lt;")}</textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="primary">Copy for Claude</button>
+      <span class="hint">Then paste it into your Claude Code chat. Claude will ask follow-up questions to find any gaps.</span>
+    </div>`;
+  const ta = el.querySelector("textarea");
+  const btn = el.querySelector("button");
+  ta.addEventListener("input", () => s?.set("teachback", ta.value));
+  btn.addEventListener("click", async () => {
+    const text = `Teach-back for module ${cfg.moduleId}. Here is my explanation:\n\n${ta.value.trim()}\n\nProbe my understanding with follow-up questions, then update progress.md.`;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }
+    catch { ta.select(); btn.textContent = "Select + Ctrl+C"; }
+    setTimeout(() => (btn.textContent = "Copy for Claude"), 2000);
+    cfg.onCopy && cfg.onCopy();
+  });
+}
+
+/** Copy-to-clipboard for any button with data-copy="text". */
+export function wireCopyButtons(root = document) {
+  root.querySelectorAll("[data-copy]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const old = b.textContent;
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; }
+      catch { b.textContent = "Copy failed"; }
+      setTimeout(() => (b.textContent = old), 1600);
+    });
+  });
+}

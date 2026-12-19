@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 · What is learning? · ML Playground</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="home" href="/">← ML Playground</a>
+      <nav class="stepnav" id="stepnav"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Module 01 · Stage 1 Foundations</div>
+      <h1>What is learning?</h1>
+      <p class="lede">A model is a guess with knobs. Learning is turning the knobs until the guess stops being wrong.
+        Everything from a straight line to GPT follows this recipe. Here you'll do it by hand first.</p>
+      <ul class="goals">
+        <li>Model &amp; parameters</li><li>Prediction &amp; residual</li><li>Loss (MSE)</li>
+        <li>The loss landscape</li><li>Why search gets hard</li>
+      </ul>
+    </section>
+
+    <!-- 1 PREDICT -->
+    <section class="step" id="predict">
+      <div class="step-head"><span class="step-num">1</span><div><div class="step-kind">Predict</div><h2>Guess before you learn</h2></div></div>
+      <p>12 students: hours studied (across) vs exam score (up). Two of them were ill on exam day.
+        Three people each drew a line to predict scores. We'll judge a line by its <em>mean squared error</em>:
+        for every student, measure the miss, square it, then average. Smaller is better.</p>
+      <div class="grid-2">
+        <div class="card"><svg id="predict-plot"></svg></div>
+        <div class="card" id="predict-box"></div>
+      </div>
+    </section>
+
+    <!-- 2 SEE -->
+    <section class="step" id="see">
+      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">See</div><h2>Fit the line yourself</h2></div></div>
+      <p>New data, no ill students. Drag the two <span style="color:var(--model);font-weight:600">blue handles</span>
+        (or use the sliders). Each <span style="color:var(--error);font-weight:600">orange square</span> is one student's
+        squared error: its side is how far the line misses them. The loss is the average square area.
+        <strong>Your goal: shrink the squares.</strong></p>
+      <div class="grid-2">
+        <div class="card">
+          <svg id="see-plot"></svg>
+          <div class="row" style="margin-top:6px">
+            <label class="toggle"><input type="checkbox" id="tog-sq" checked> squares</label>
+            <label class="toggle"><input type="checkbox" id="tog-res" checked> misses (residuals)</label>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="stats">
+              <div class="stat readout" id="readout-loss"><span class="label">Your loss (MSE)</span><span class="value" id="mse-val">–</span></div>
+              <div class="stat"><span class="label">Your best</span><span class="value" id="mse-best" style="font-size:1.3rem">–</span></div>
+            </div>
+            <div class="meter"><div id="mse-meter"></div></div>
+            <div class="small muted" style="margin-top:6px" id="target-text"></div>
+            <div class="controls">
+              <div class="slider"><span>slope <b data-tex="w" style="color:var(--param)"></b></span><input type="range" id="w" min="-2" max="14" step="0.1"><output id="w-out"></output></div>
+              <div class="slider"><span>intercept <b data-tex="b" style="color:var(--param)"></b></span><input type="range" id="b" min="-10" max="70" step="0.5"><output id="b-out"></output></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="small muted" style="margin-bottom:4px">Your loss over time: your own learning curve</div>
+            <svg id="history" class="plot"></svg>
+          </div>
+          <div id="see-win"></div>
+        </div>
+      </div>
+
+      <h3>Two views of the same thing</h3>
+      <p>Every line is decided by two numbers, <span data-tex="w"></span> and <span data-tex="b"></span>. So every line is
+        <em>one point</em> on a map of all possible <span data-tex="(w, b)"></span> pairs. Colour the map by the loss and you get the
+        <strong style="color:var(--param)">loss landscape</strong>: dark is low loss. Click or drag anywhere on the map and watch the line change.</p>
+      <div class="grid-even">
+        <div class="card"><svg id="landscape"></svg></div>
+        <div class="card">
+          <svg id="mini-plot"></svg>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="search-btn">Let the computer search</button>
+            <span class="small muted" id="search-out"></span>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="knobs-card" style="margin-top:16px">
+        <p style="margin-top:0"><strong>So why not always search like that?</strong> The computer tried 25 values per knob.
+          With 2 knobs that's 25² = 625 lines. Add knobs and see what happens.</p>
+        <div class="slider" style="grid-template-columns:150px 1fr 90px"><span>number of knobs</span><input type="range" id="knobs" min="1" max="40" step="1" value="2"><output id="knobs-out"></output></div>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><span class="label">Lines to test</span><span class="value" id="knobs-lines" style="font-size:1.4rem"></span></div>
+          <div class="stat"><span class="label">Time at 1 billion lines / s</span><span class="value" id="knobs-time" style="font-size:1.4rem"></span></div>
+        </div>
+        <p class="small muted" style="margin-bottom:0">A small modern language model has around a billion knobs. Grid search is hopeless.
+          The fix, coming in Modules 03 and 05: at any point on the map, the <em>slope</em> of the landscape tells you which way is downhill.
+          You walk down instead of trying everything.</p>
+      </div>
+    </section>
+
+    <!-- 3 DERIVE -->
+    <section class="step" id="derive">
+      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">Derive</div><h2>Now the maths: it's what you just did</h2></div></div>
+      <p class="hint">Hover any coloured-on-hover symbol: the plot on the right highlights what it means.</p>
+      <div class="grid-2">
+        <div class="math-steps" id="math">
+          <div class="math-step">
+            <div class="title">① The model: a guess with two knobs</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-yhat}{\hat y_i} = \htmlClass{hl-w}{w}\,\htmlClass{hl-x}{x_i} + \htmlClass{hl-b}{b}"></div>
+            <p><span data-tex="\hat y_i"></span> (“y-hat”) is the prediction for student <span data-tex="i"></span>.
+              <span data-tex="x_i"></span> is their hours studied. <span data-tex="w"></span> is the slope (extra points per hour),
+              <span data-tex="b"></span> is the intercept (predicted score with zero hours). <span data-tex="w"></span> and
+              <span data-tex="b"></span> are the <strong>parameters</strong>: the knobs learning turns.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">② How wrong is one prediction? The residual</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-res}{r_i} = \htmlClass{hl-y}{y_i} - \htmlClass{hl-yhat}{\hat y_i}"></div>
+            <p><span data-tex="y_i"></span> is the real score. The residual is the vertical gap between the dot and the line. It can be positive (line too low) or negative (line too high).</p>
+          </div>
+          <div class="math-step">
+            <div class="title">③ Square it</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-sq}{r_i^{\,2}} = (y_i - \hat y_i)^2"></div>
+            <p>Squaring makes every miss count as positive, so misses above and below can't cancel out.
+              And it punishes big misses hard: a miss twice as large costs <strong>four</strong> times as much. That's why line B won in step 1.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">④ Average over everyone: the loss</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-loss}{L(w, b)} = \frac{1}{n}\htmlClass{hl-sum}{\sum_{i=1}^{n}\big(y_i - (w x_i + b)\big)^2}"></div>
+            <p>Add up all the squares and divide by the number of students <span data-tex="n"></span>: the <strong>mean squared error</strong> (MSE).
+              Note that <span data-tex="L"></span> is a function of <span data-tex="w"></span> and <span data-tex="b"></span>, not of the data:
+              the data is fixed, the knobs move. That function is exactly the landscape you clicked on.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">⑤ Learning = finding the lowest point</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-best}{(w^*, b^*)} = \arg\min_{w,\,b}\; L(w, b)"></div>
+            <p>“argmin” means: the knob settings that make <span data-tex="L"></span> smallest. Training a model is nothing more than solving this.</p>
+          </div>
+          <div class="math-step" style="border-color:var(--param)">
+            <div class="title">⑥ The same recipe, all the way to GPT</div>
+            <div class="tex" data-tex-display="\theta^* = \arg\min_{\theta}\; \frac{1}{n}\sum_{i=1}^{n} \ell\big(f_\theta(x_i),\, y_i\big)"></div>
+            <p>Swap the line for any model <span data-tex="f_\theta"></span> with parameters <span data-tex="\theta"></span> (could be billions),
+              swap squared error for any loss <span data-tex="\ell"></span>. Same three ingredients: <strong>model, loss, search</strong>.
+              The rest of this course is better models, better losses and better ways to search.</p>
+          </div>
+        </div>
+        <div class="sticky">
+          <div class="card">
+            <svg id="derive-plot"></svg>
+            <div class="row readout" id="derive-loss" style="margin-top:6px;padding:4px 6px">
+              <span class="small muted">L(w, b) right now:</span><strong class="mono" id="derive-loss-val"></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Vocabulary you now own</h3>
+      <div class="card" style="padding:6px 12px">
+        <table class="vocab">
+          <tr><th>Word</th><th>Meaning</th><th>In our example</th></tr>
+          <tr><td><strong>Data</strong></td><td>Examples we learn from</td><td>12 students</td></tr>
+          <tr><td><strong>Feature</strong> <span data-tex="x"></span></td><td>What we know going in</td><td>hours studied</td></tr>
+          <tr><td><strong>Label / target</strong> <span data-tex="y"></span></td><td>What we want to predict</td><td>exam score</td></tr>
+          <tr><td><strong>Model</strong> <span data-tex="f"></span></td><td>A family of guesses, shaped by parameters</td><td>all straight lines</td></tr>
+          <tr><td><strong>Parameters</strong> <span data-tex="\theta"></span></td><td>The knobs</td><td><span data-tex="w,\ b"></span></td></tr>
+          <tr><td><strong>Loss</strong> <span data-tex="L"></span></td><td>One number for “how wrong”</td><td>mean squared error</td></tr>
+          <tr><td><strong>Training / fitting</strong></td><td>Searching for the parameters with the lowest loss</td><td>dragging the handles; grid search</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4 BUILD -->
+    <section class="step" id="build">
+      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Build</div><h2>Write it yourself</h2></div></div>
+      <div class="card">
+        <p style="margin-top:0">Open the notebook. It's reactive: change a value and everything that depends on it reruns.</p>
+        <div class="row"><code>uv run marimo edit modules/01-what-is-learning/notebook.py</code>
+          <button data-copy="uv run marimo edit modules/01-what-is-learning/notebook.py">Copy</button></div>
+        <p class="small muted">Run it from the playground folder. In Claude Code you can also just say “open the module 01 notebook”.</p>
+        <ol>
+          <li><strong>Predict and measure</strong>: write <code>predict(x, w, b)</code> and <code>mse(...)</code> in NumPy (about 4 lines).</li>
+          <li><strong>Search</strong>: write your own grid search and draw the loss landscape.</li>
+          <li><strong>Check against the pros</strong>: compare with scikit-learn's <code>LinearRegression</code> in one line.</li>
+          <li><strong>Real data</strong>: fit a line to a real medical dataset (diabetes progression vs body-mass index).</li>
+        </ol>
+        <button id="build-done">I finished the notebook ✓</button>
+      </div>
+    </section>
+
+    <!-- 5 BREAK -->
+    <section class="step" id="break">
+      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Break</div><h2>Make it fail on purpose</h2></div></div>
+      <div class="card" id="break-predict"></div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <svg id="break-plot"></svg>
+          <div class="legend"><span class="k-best">best line by squared error (MSE)</span><span class="k-model" id="mae-legend">best line by absolute error (MAE)</span></div>
+        </div>
+        <div>
+          <div class="card">
+            <p style="margin-top:0"><strong>Every dot is draggable.</strong> The green line refits itself instantly.</p>
+            <div class="row">
+              <button id="add-outlier">Add an ill student</button>
+              <button id="reset-points">Reset</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <label class="toggle"><input type="checkbox" id="tog-mae"> also show the absolute-error line</label>
+            </div>
+            <div class="slider" style="margin-top:12px;grid-template-columns:120px 1fr 40px"><span>students kept</span><input type="range" id="n-points" min="2" max="12" step="1" value="12"><output id="n-out">12</output></div>
+            <div class="stats" style="margin-top:12px">
+              <div class="stat"><span class="label">MSE line slope</span><span class="value" id="brk-w" style="font-size:1.3rem;color:var(--best)"></span></div>
+              <div class="stat"><span class="label">MAE line slope</span><span class="value" id="brk-w1" style="font-size:1.3rem;color:var(--model)"></span></div>
+              <div class="stat"><span class="label">MSE</span><span class="value" id="brk-mse" style="font-size:1.3rem"></span></div>
+            </div>
+          </div>
+          <div class="card small">
+            <strong>Try these:</strong>
+            <ol style="margin:.4em 0 0;padding-left:1.2em">
+              <li>Drag one dot far down. How much does the green line tilt? Now turn on the MAE line. Which one cares less?</li>
+              <li>Slide “students kept” down to 2. The loss hits exactly 0. Would you trust that line to predict a new student?</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="callout warn" style="margin-top:16px">
+        <strong>What you just found.</strong> Squared error lets one extreme point drag the whole model (it's <em>sensitive to outliers</em>);
+        absolute error shrugs it off but is harder to optimize. And <em>zero loss on your data does not mean a good model</em>:
+        with 2 points any line fits perfectly. That second problem has a name, <strong>overfitting</strong>, and gets its own module (08).
+      </div>
+    </section>
+
+    <!-- 6 CHECK -->
+    <section class="step" id="check">
+      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Check</div><h2>Prove it to yourself</h2></div></div>
+      <div class="card" id="quiz"></div>
+      <h3>Teach-back</h3>
+      <div class="card" id="teachback"></div>
+    </section>
+
+    <!-- 7 CARD -->
+    <section class="step" id="card">
+      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Card</div><h2>Your cheat sheet</h2></div></div>
+      <div class="card">
+        <div class="grid-even">
+          <div>
+            <h3 style="margin-top:0">The recipe</h3>
+            <ol style="padding-left:1.2em;margin:0">
+              <li><strong>Model</strong>: <span data-tex="\hat y = w x + b"></span></li>
+              <li><strong>Loss</strong>: <span data-tex="L = \tfrac1n\sum (y_i-\hat y_i)^2"></span></li>
+              <li><strong>Search</strong>: <span data-tex="\arg\min_{w,b} L"></span></li>
+            </ol>
+            <h3>Gotchas</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li>MSE squares misses: outliers pull hard.</li>
+              <li>Zero training loss ≠ good model.</li>
+              <li>Grid search cost = values<sup>knobs</sup>.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Code</h3>
+<pre class="mono small" style="background:var(--panel-2);padding:12px;border-radius:8px;overflow-x:auto;margin:0">def predict(x, w, b):
+    return w * x + b
+
+def mse(x, y, w, b):
+    return np.mean((y - predict(x, w, b))**2)
+
+# the library way
+LinearRegression().fit(x[:, None], y)</pre>
+          </div>
+        </div>
+        <p class="small muted" style="margin-bottom:0">Saved as <code>modules/01-what-is-learning/card.md</code>.</p>
+        <div class="row" style="margin-top:10px"><button class="primary" id="card-done">Got it ✓ module complete</button>
+          <span class="small muted">Next: <strong>02 Vectors &amp; matrices</strong>. Say “build module 02” to Claude.</span></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Module 01 · ML Playground</footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

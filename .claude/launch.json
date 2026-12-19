@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hub",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "hub"],
+      "port": 5173
+    },
+    {
+      "name": "notebooks",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "marimo", "edit", "modules", "--port", "2718", "--headless", "--no-token"],
+      "port": 2718
+    }
+  ]
+}
