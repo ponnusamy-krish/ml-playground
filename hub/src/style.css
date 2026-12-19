@@ -231,6 +231,17 @@ svg.plot[data-hl="x"] .layer-data, svg.plot[data-hl="y"] .layer-data { opacity: 
 .legend .k-model::before { background: var(--model); } .legend .k-error::before { background: var(--error); }
 .legend .k-best::before { background: var(--best); } .legend .k-param::before { background: var(--param); }
 
+/* Lesson video */
+.video-card { padding: 12px; }
+.video-card video { width: 100%; display: block; border-radius: 8px; background: #131315; aspect-ratio: 16 / 9; }
+.video-tools { margin-top: 10px; gap: 6px; }
+.video-tools button { padding: 3px 10px; font-size: .82rem; }
+.video-tools button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chapters button { font-size: .8rem; padding: 3px 10px; border-radius: 999px; color: var(--ink-2); }
+.chapters button .t { font-family: var(--mono); color: var(--muted); margin-right: 6px; }
+.chapters button.now { border-color: var(--ink); color: var(--ink); }
+
 footer { padding: 60px 0 80px; color: var(--muted); font-size: .88rem; }
 
 /* Index page */

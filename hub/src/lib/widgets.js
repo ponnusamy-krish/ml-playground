@@ -3,6 +3,7 @@
 
 export const STEPS = [
   ["predict", "Predict"],
+  ["watch", "Watch"],
   ["see", "See"],
   ["derive", "Derive"],
   ["build", "Build"],
@@ -181,6 +182,42 @@ export function teachBack(el, cfg, s) {
     setTimeout(() => (btn.textContent = "Copy for Claude"), 2000);
     cfg.onCopy && cfg.onCopy();
   });
+}
+
+/**
+ * Lesson video: speed buttons, captions toggle, chapter list, "watched" detection.
+ * Expects the markup from a module page's Watch section, and /videos/<videoId>.chapters.json.
+ */
+export async function lessonVideo(section, videoId, { onWatched } = {}) {
+  const video = section.querySelector("video");
+  const track = video.textTracks[0];
+  if (track) track.mode = "hidden";
+  section.querySelectorAll("[data-speed]").forEach((b) =>
+    b.addEventListener("click", () => {
+      video.playbackRate = +b.dataset.speed;
+      section.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("on", x === b));
+    }));
+  const cc = section.querySelector("#cc");
+  cc?.addEventListener("change", () => { if (video.textTracks[0]) video.textTracks[0].mode = cc.checked ? "showing" : "hidden"; });
+
+  let fired = false;
+  video.addEventListener("timeupdate", () => {
+    if (!fired && video.duration && video.currentTime / video.duration > 0.9) { fired = true; onWatched && onWatched(); }
+  });
+
+  const box = section.querySelector(".chapters");
+  try {
+    const chapters = await (await fetch(`/videos/${videoId}.chapters.json`)).json();
+    const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    box.innerHTML = chapters.map((c, i) => `<button data-i="${i}"><span class="t">${fmt(c.start)}</span>${c.title}</button>`).join("");
+    const btns = [...box.querySelectorAll("button")];
+    btns.forEach((b) => b.addEventListener("click", () => { video.currentTime = chapters[+b.dataset.i].start + 0.05; video.play(); }));
+    video.addEventListener("timeupdate", () => {
+      let cur = 0;
+      chapters.forEach((c, i) => { if (video.currentTime >= c.start) cur = i; });
+      btns.forEach((b, i) => b.classList.toggle("now", i === cur));
+    });
+  } catch { box.remove(); }
 }
 
 /** Copy-to-clipboard for any button with data-copy="text". */

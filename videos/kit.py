@@ -1,0 +1,147 @@
+"""Shared Manim toolkit for playground videos.
+
+- PALETTE: the same colour code as the hub (blue model, orange error, green best, purple knobs).
+- NarratedScene: syncs animations to Chatterbox narration, sentence by sentence.
+
+In a scene:
+
+    class Lesson(NarratedScene):
+        def construct(self):
+            with self.segment("hook"):           # a "## hook" block in script.md
+                self.play(Write(title))          # starts with the first sentence
+                self.until(1)                    # wait for sentence 1 (0-based, pauses not counted)
+                self.play(FadeIn(thing), run_time=self.dur(1))
+            # leaving the block waits until the narration for "hook" is finished
+
+Run without narration (no build/narration.json) and durations are estimated from word counts,
+so you can preview the animation before voicing it.
+"""
+
+import inspect
+import json
+import re
+from contextlib import contextmanager
+from pathlib import Path
+
+from manim import (
+    DOWN, LEFT, ORIGIN, RIGHT, TAU, UP, Arc, Circle, Create, FadeIn, FadeOut, Scene, Text,
+    ValueTracker, VGroup, always_redraw, config, linear,
+)
+
+# Hub dark-theme colours, so videos and the playground speak the same visual language.
+PALETTE = {
+    "bg": "#131315",
+    "ink": "#ececef",
+    "muted": "#7d7d86",
+    "grid": "#2f2f35",
+    "model": "#6b9bff",
+    "error": "#ff8a4c",
+    "best": "#3fcf7c",
+    "param": "#a98bff",
+    "data": "#ececef",
+}
+FONT = "Segoe UI"
+SEGMENT_GAP = 0.5  # seconds of breathing room after each segment
+
+config.background_color = PALETTE["bg"]
+
+
+def T(text, size=32, color=None, weight="NORMAL", **kw):
+    """Text in the house font."""
+    return Text(text, font=FONT, font_size=size, color=color or PALETTE["ink"], weight=weight, **kw)
+
+
+def _estimate(script_path: Path):
+    """Rough timings from word counts (2.6 words/s) for previewing without audio."""
+    segs, cur = {}, None
+    for raw in script_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("## "):
+            cur = line[3:].split(":")[0].strip()
+            segs[cur] = {"sentences": [], "t": 0.0}
+        elif not line or line.startswith(("# ", ">")) or cur is None:
+            continue
+        elif m := re.fullmatch(r"\[pause\s+([\d.]+)\]", line):
+            s = segs[cur]
+            s["sentences"].append({"text": "", "start": s["t"], "end": s["t"] + float(m.group(1)), "pause": True})
+            s["t"] += float(m.group(1))
+        else:
+            for sent in re.split(r"(?<=[.!?])\s+", line):
+                s = segs[cur]
+                d = max(1.0, len(sent.split()) / 2.6)
+                s["sentences"].append({"text": sent, "start": s["t"], "end": s["t"] + d})
+                s["t"] += d + 0.35
+    return {k: {"duration": v["t"], "sentences": v["sentences"]} for k, v in segs.items()}
+
+
+class NarratedScene(Scene):
+    def setup(self):
+        self.video_dir = Path(inspect.getfile(type(self))).resolve().parent
+        self.build_dir = self.video_dir / "build"
+        nar = self.build_dir / "narration.json"
+        if nar.exists():
+            self.narration = json.loads(nar.read_text(encoding="utf-8"))["segments"]
+            self.estimated = False
+        else:
+            self.narration = _estimate(self.video_dir / "script.md")
+            self.estimated = True
+        self.timeline = []
+        self._seg = None
+
+    # ---- timing ---------------------------------------------------------------
+    @property
+    def now(self):
+        return self.renderer.time
+
+    @contextmanager
+    def segment(self, seg_id):
+        info = self.narration[seg_id]
+        start = self.now
+        self.timeline.append({"id": seg_id, "start": round(start, 3)})
+        spoken = [s for s in info["sentences"] if not s.get("pause")]
+        pauses = [s for s in info["sentences"] if s.get("pause")]
+        self._seg = {"id": seg_id, "start": start, "info": info, "spoken": spoken, "pauses": pauses}
+        yield
+        self.wait_until(start + info["duration"] + SEGMENT_GAP)
+        self._seg = None
+
+    def wait_until(self, t):
+        if t - self.now > 1 / config.frame_rate:
+            self.wait(t - self.now)
+
+    def until(self, k, offset=0.0):
+        """Wait until spoken sentence k (0-based) of the current segment starts."""
+        s = self._seg["spoken"][k]
+        self.wait_until(self._seg["start"] + s["start"] + offset)
+
+    def until_pause(self, j=0):
+        self.wait_until(self._seg["start"] + self._seg["pauses"][j]["start"])
+
+    def dur(self, k, min_time=0.3):
+        """Duration of spoken sentence k: use as run_time to animate 'while it is said'."""
+        s = self._seg["spoken"][k]
+        return max(min_time, s["end"] - s["start"])
+
+    def left(self):
+        """Seconds of narration left in the current segment."""
+        return max(0.3, self._seg["start"] + self._seg["info"]["duration"] - self.now)
+
+    # ---- pause-and-predict ------------------------------------------------------
+    def countdown(self, seconds, position=ORIGIN, radius=0.5):
+        """A ring that empties over `seconds` (play it during a [pause N])."""
+        t = ValueTracker(1.0)
+        ring_bg = Circle(radius=radius, stroke_color=PALETTE["grid"], stroke_width=8).move_to(position)
+        ring = always_redraw(lambda: Arc(radius=radius, start_angle=TAU / 4, angle=TAU * max(t.get_value(), 1e-3),
+                                         stroke_color=PALETTE["param"], stroke_width=8).move_arc_center_to(position))
+        label = T("pause & think", 20, PALETTE["muted"]).next_to(ring_bg, DOWN, buff=0.25)
+        self.play(FadeIn(ring_bg), FadeIn(ring), FadeIn(label), run_time=0.3)
+        self.play(t.animate.set_value(0), run_time=max(0.5, seconds - 0.6), rate_func=linear)
+        self.play(FadeOut(VGroup(ring_bg, label)), FadeOut(ring), run_time=0.3)
+
+    def tear_down(self):
+        self.build_dir.mkdir(parents=True, exist_ok=True)
+        (self.build_dir / "timeline.json").write_text(
+            json.dumps({"timeline": self.timeline, "end": round(self.now, 3), "estimated": self.estimated}, indent=1),
+            encoding="utf-8",
+        )
+        super().tear_down()

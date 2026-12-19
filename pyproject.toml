@@ -12,6 +12,7 @@ dependencies = [
     "matplotlib",
     "plotly",
     "marimo",
+    "manim>=0.22.1",
 ]
 
 [tool.marimo.runtime]

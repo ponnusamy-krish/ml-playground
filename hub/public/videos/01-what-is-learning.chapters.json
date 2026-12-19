@@ -1,0 +1,72 @@
+[
+ {
+  "id": "hook",
+  "title": "The question",
+  "start": 0.0
+ },
+ {
+  "id": "data",
+  "title": "The data",
+  "start": 14.367
+ },
+ {
+  "id": "model",
+  "title": "A model",
+  "start": 32.167
+ },
+ {
+  "id": "knobs",
+  "title": "Knobs (parameters)",
+  "start": 49.033
+ },
+ {
+  "id": "residual",
+  "title": "How wrong?",
+  "start": 70.467
+ },
+ {
+  "id": "square",
+  "title": "Why square it",
+  "start": 89.867
+ },
+ {
+  "id": "loss",
+  "title": "The loss",
+  "start": 110.1
+ },
+ {
+  "id": "predict",
+  "title": "Your guess",
+  "start": 124.667
+ },
+ {
+  "id": "tune",
+  "title": "Turning the knobs",
+  "start": 137.267
+ },
+ {
+  "id": "landscape",
+  "title": "The loss landscape",
+  "start": 155.3
+ },
+ {
+  "id": "minimum",
+  "title": "The lowest point",
+  "start": 176.5
+ },
+ {
+  "id": "search",
+  "title": "Why search is hard",
+  "start": 188.9
+ },
+ {
+  "id": "recap",
+  "title": "Recap",
+  "start": 219.033
+ },
+ {
+  "id": "outro",
+  "title": "Your turn",
+  "start": 239.133
+ }
+]

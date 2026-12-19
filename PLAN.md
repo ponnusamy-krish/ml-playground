@@ -10,6 +10,7 @@ Every concept goes through the same loop. You never read about a thing you can't
 | Step | What you do | Why it matters |
 |---|---|---|
 | **1. Predict** | A question before any explanation ("If the learning rate doubles, what happens to the loss curve?"). You commit to a guess. | Guessing first makes the answer stick. |
+| **1b. Watch** | A narrated animated explainer (Manim, under 6 min) using the same pictures and colours as the explorable. | Words + pictures together beat either alone ([why](docs/how-we-teach.md)). |
 | **2. See** | An interactive *explorable* in the browser: sliders, draggable points, live animation. | Builds intuition before any notation. |
 | **3. Derive** | The maths step by step. Each symbol is linked to the visual: hover `∂L/∂w` and the arrow on the plot lights up. | Notation stops being scary when it points at something you've already seen. |
 | **4. Build** | A reactive notebook: write it **from scratch in NumPy** first, then the one-liner in scikit-learn / PyTorch. | You only really understand what you can build. |

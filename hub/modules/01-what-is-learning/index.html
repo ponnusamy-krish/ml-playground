@@ -38,9 +38,30 @@
       </div>
     </section>
 
-    <!-- 2 SEE -->
+    <!-- 2 WATCH -->
+    <section class="step" id="watch">
+      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">Watch</div><h2>The whole idea in 4 minutes</h2></div></div>
+      <p>Watch it once, start to finish, without taking notes. Then scroll down and play with the exact same pictures yourself.
+        That's where it sticks.</p>
+      <div class="card video-card">
+        <video id="lesson-video" controls preload="metadata" playsinline
+               poster="/videos/01-what-is-learning.jpg">
+          <source src="/videos/01-what-is-learning.mp4" type="video/mp4">
+          <track kind="captions" src="/videos/01-what-is-learning.vtt" srclang="en" label="English">
+        </video>
+        <div class="row video-tools">
+          <span class="small muted">Speed</span>
+          <button data-speed="0.75">0.75×</button><button data-speed="1" class="on">1×</button><button data-speed="1.25">1.25×</button>
+          <label class="toggle small" style="margin-left:12px"><input type="checkbox" id="cc"> captions</label>
+        </div>
+        <div class="chapters" id="chapters"></div>
+      </div>
+      <p class="hint">Captions are off by default: reading and listening at the same time splits your attention. Turn them on if the voice is hard to follow.</p>
+    </section>
+
+    <!-- 3 SEE -->
     <section class="step" id="see">
-      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">See</div><h2>Fit the line yourself</h2></div></div>
+      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">See</div><h2>Fit the line yourself</h2></div></div>
       <p>New data, no ill students. Drag the two <span style="color:var(--model);font-weight:600">blue handles</span>
         (or use the sliders). Each <span style="color:var(--error);font-weight:600">orange square</span> is one student's
         squared error: its side is how far the line misses them. The loss is the average square area.
@@ -104,7 +125,7 @@
 
     <!-- 3 DERIVE -->
     <section class="step" id="derive">
-      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">Derive</div><h2>Now the maths: it's what you just did</h2></div></div>
+      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Derive</div><h2>Now the maths: it's what you just did</h2></div></div>
       <p class="hint">Hover any coloured-on-hover symbol: the plot on the right highlights what it means.</p>
       <div class="grid-2">
         <div class="math-steps" id="math">
@@ -174,7 +195,7 @@
 
     <!-- 4 BUILD -->
     <section class="step" id="build">
-      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Build</div><h2>Write it yourself</h2></div></div>
+      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Build</div><h2>Write it yourself</h2></div></div>
       <div class="card">
         <p style="margin-top:0">Open the notebook. It's reactive: change a value and everything that depends on it reruns.</p>
         <div class="row"><code>uv run marimo edit modules/01-what-is-learning/notebook.py</code>
@@ -192,7 +213,7 @@
 
     <!-- 5 BREAK -->
     <section class="step" id="break">
-      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Break</div><h2>Make it fail on purpose</h2></div></div>
+      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Break</div><h2>Make it fail on purpose</h2></div></div>
       <div class="card" id="break-predict"></div>
       <div class="grid-2" style="margin-top:16px">
         <div class="card">
@@ -234,7 +255,7 @@
 
     <!-- 6 CHECK -->
     <section class="step" id="check">
-      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Check</div><h2>Prove it to yourself</h2></div></div>
+      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Check</div><h2>Prove it to yourself</h2></div></div>
       <div class="card" id="quiz"></div>
       <h3>Teach-back</h3>
       <div class="card" id="teachback"></div>
@@ -242,7 +263,7 @@
 
     <!-- 7 CARD -->
     <section class="step" id="card">
-      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Card</div><h2>Your cheat sheet</h2></div></div>
+      <div class="step-head"><span class="step-num">8</span><div><div class="step-kind">Card</div><h2>Your cheat sheet</h2></div></div>
       <div class="card">
         <div class="grid-even">
           <div>

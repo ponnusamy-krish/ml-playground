@@ -13,16 +13,20 @@ The full roadmap is in `PLAN.md`. Where the learner is right now is in `progress
 
 ## The loop every module follows
 
+The research behind it, and the rules for videos: `docs/how-we-teach.md`. Follow it.
+
 1. **Predict**: a question before any explanation. The learner commits to a guess.
-2. **See**: a browser explorable (sliders, dragging, animation) in the hub.
-3. **Derive**: the maths step by step, with symbols linked to the visual
+2. **Watch**: a narrated Manim video under 6 minutes (`videos/<id>/`, see `videos/README.md`),
+   using the same pictures and colours as the explorable that follows.
+3. **See**: a browser explorable (sliders, dragging, animation) in the hub.
+4. **Derive**: the maths step by step, with symbols linked to the visual
    (hovering a term highlights the matching thing in the plot).
-4. **Build**: a marimo notebook. From scratch in NumPy first, then the library one-liner.
-5. **Break**: guided experiments that make it fail (outliers, bad learning rate, tiny data).
-6. **Check**: 5 questions in the hub page + a **teach-back** in chat: the learner explains
+5. **Build**: a marimo notebook. From scratch in NumPy first, then the library one-liner.
+6. **Break**: guided experiments that make it fail (outliers, bad learning rate, tiny data).
+7. **Check**: 5 questions in the hub page + a **teach-back** in chat: the learner explains
    the idea, you probe for gaps with follow-up questions. Don't hand out the answer;
    ask the question that leads to it.
-7. **Card**: `modules/<id>/card.md`, a one-page cheat sheet (formula, picture idea, code, gotchas).
+8. **Card**: `modules/<id>/card.md`, a one-page cheat sheet (formula, picture idea, code, gotchas).
 
 ## Rules for teaching
 
@@ -73,3 +77,6 @@ same sections, same widgets, same design system. Maths uses KaTeX with
 - Open the hub page in the browser pane, interact with every widget, check the console is clean.
 - Run the notebook headless once: `uv run marimo export html modules/<id>/notebook.py -o NUL`
   (or check every cell runs) and confirm no errors.
+- Video: `uv run python videos/build.py <id>` completes; extract frames (ffmpeg tile contact sheet)
+  and look at them for overlaps, cut-off text and unreadable labels; check `narrate.py` printed
+  no "CHECK BY EAR" lines (if it did, tell the learner which sentences to listen to).

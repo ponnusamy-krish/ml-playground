@@ -1,6 +1,6 @@
 import { frame, el, drag, svgPoint, viridis } from "../../src/lib/plot.js";
 import { renderAll, linkHover } from "../../src/lib/katex.js";
-import { stepProgress, predict, quiz, teachBack, wireCopyButtons } from "../../src/lib/widgets.js";
+import { stepProgress, predict, quiz, teachBack, wireCopyButtons, lessonVideo } from "../../src/lib/widgets.js";
 
 const ID = "01-what-is-learning";
 const $ = (id) => document.getElementById(id);
@@ -185,7 +185,11 @@ const pMSE = LINES.map(([, l]) => mse(PX, PY, l.w, l.b));
   }, S);
 }
 
-/* ------------------------------------------------------------------ 2 SEE: shared state */
+/* ------------------------------------------------------------------ 2 WATCH */
+
+lessonVideo($("watch"), ID, { onWatched: () => progress.done("watch") });
+
+/* ------------------------------------------------------------------ 3 SEE: shared state */
 
 const state = { w: S.get("w", 2.5), b: S.get("b", 15) };
 const views = [];

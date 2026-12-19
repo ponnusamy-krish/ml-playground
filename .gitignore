@@ -10,3 +10,6 @@ __marimo__/
 *.pt
 *.ckpt
 runs/
+videos/*/build/
+videos/tts/.venv/
+hub/public/videos/*-preview.*

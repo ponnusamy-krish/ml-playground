@@ -1,0 +1,25 @@
+# Separate environment for Chatterbox narration.
+# chatterbox-tts pins torch 2.6 (no RTX 50-series support) except on Python 3.14,
+# so this env uses Python 3.14 with a CUDA 13 build of torch.
+[project]
+name = "ml-playground-tts"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "chatterbox-tts==0.1.7",
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchaudio = { index = "pytorch-cu130" }
