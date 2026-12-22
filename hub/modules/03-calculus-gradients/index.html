@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03 · Calculus &amp; gradients · ML Playground</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="home" href="/">← ML Playground</a>
+      <nav class="stepnav" id="stepnav"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Module 03 · Calculus &amp; gradients</div>
+      <h1>How does a computer know which way to turn the knob?</h1>
+      <p class="lede">In Module 01 it walked down a foggy hill by feeling the slope. Here you find out how it feels a slope.
+        The official name is calculus. The whole idea is one question: <em>if I change this a tiny bit, what happens to that?</em></p>
+      <div class="facts">
+        <div><strong>What you need</strong>Modules 01 and 02. Adding, multiplying and one kind of division: “per”.</div>
+        <div><strong>How long</strong>Two sittings of about an hour, with a stopping point in the middle.</div>
+        <div><strong>What you'll be able to do</strong>Read a slope, walk down a hill by hand, and check if AI-written training code really goes downhill.</div>
+      </div>
+      <details class="why" style="margin-top:18px"><summary>Review: five quick questions from Modules 01 and 02</summary>
+        <p>Pulling something back out of your memory is one of the best ways to keep it. Try before you look anything up.</p>
+        <div id="review" style="padding-bottom:16px"></div></details>
+    </section>
+
+    <!-- 1 PREDICT -->
+    <section class="step" id="predict">
+      <div class="step-head"><span class="step-num">1</span><div><div class="step-kind">Predict</div><h2>Fix the cookies</h2></div></div>
+      <p>You're baking cookies, and you don't know the perfect time. A taster gives every batch a <strong>badness</strong> number. Lower is better, and 0 is perfect.</p>
+      <div class="grid-even">
+        <div class="card"><div class="batches" id="batches"></div></div>
+        <div class="card" id="predict-box"></div>
+      </div>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="step" id="watch">
+      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">Watch</div><h2>Part 1: Slopes</h2></div></div>
+      <p>From a tiny nudge to walking downhill. There's nothing to memorise. Watch it once, then do the same thing yourself below.</p>
+      <div id="video-1"></div>
+    </section>
+
+    <!-- 3 SEE -->
+    <section class="step" id="see">
+      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">See</div><h2>Nudge it yourself</h2></div></div>
+      <p>The curve shows how bad the cookies are for every baking time. <strong>Drag the blue point.</strong> The orange point is your nudge: a slightly longer time, just to see what happens.</p>
+
+      <div class="mission" id="m1"><span class="tick"></span><div><strong>Mission 1.</strong> Go to 8 minutes. Make the nudge smaller and smaller. Which number does the slope settle on?</div></div>
+      <div class="mission" id="m2"><span class="tick"></span><div><strong>Mission 2.</strong> With a small nudge, find the spot where the ground is flat.</div></div>
+      <div class="mission" id="m3"><span class="tick"></span><div><strong>Mission 3.</strong> Drag slowly from the far left to the far right. The lower picture paints the slope at every spot. What shape do you get?</div></div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <svg id="nudge-plot"></svg>
+          <svg id="slope-plot" style="margin-top:6px"></svg>
+        </div>
+        <div>
+          <div class="card">
+            <div class="slider" style="grid-template-columns:110px 1fr 80px"><span>size of the nudge</span><input type="range" id="nudge" min="0" max="4" step="1" value="0" aria-label="size of the nudge"><output id="nudge-out"></output></div>
+            <table class="vocab worked" id="nudge-table" style="margin-top:10px"></table>
+            <div class="stat" style="margin-top:12px"><span class="label">Slope = change in badness ÷ change in time</span><span class="value" id="slope-val"></span></div>
+            <p class="small" id="slope-say" style="min-height:3em;margin-bottom:0"></p>
+          </div>
+          <div class="card">
+            <div class="small muted" style="margin-bottom:6px">Magnifying glass around your point</div>
+            <svg id="zoom-plot"></svg>
+            <p class="small muted" id="zoom-say" style="margin:8px 0 0"></p>
+          </div>
+        </div>
+      </div>
+      <details class="why"><summary>Why divide? Isn't “7 points better” enough?</summary>
+        <p>If one nudge is a whole minute and another is a tenth of a minute, you can't compare the changes directly. Dividing turns both into
+          “points <b>per</b> minute”, like kilometres per hour. Then a slope means the same thing no matter how big the nudge was.</p></details>
+      <details class="why"><summary>Why does the slope change when I only change the nudge?</summary>
+        <p>Because the hill gets flatter on the way. A big nudge mixes the steep part with the flatter part, and gives you an average.
+          A tiny nudge tells you about the spot where you're standing. Look through the magnifying glass: up close, the curve is a straight line.</p></details>
+
+      <h3>Walk down the hill</h3>
+      <p>Now use the slope. In every step you move <strong>against the slope</strong>, by <em>step size × slope</em>. The step size is also called the <strong>learning rate</strong>.</p>
+      <div class="mission" id="m4"><span class="tick"></span><div><strong>Mission 4.</strong> Reach the bottom (12 minutes) in 3 steps or fewer, by choosing a good step size.</div></div>
+      <div class="mission" id="m5"><span class="tick"></span><div><strong>Mission 5.</strong> Now make it fail: find a step size that never arrives.</div></div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card"><svg id="walk-plot"></svg></div>
+        <div class="card">
+          <div class="slider" style="grid-template-columns:80px 1fr 60px"><span>step size</span><input type="range" id="lr" min="0" max="8" step="1" value="2" aria-label="step size"><output id="lr-out"></output></div>
+          <div class="row" style="margin-top:12px"><button class="primary" id="walk-step">Take a step</button><button id="walk-ten">Take 10 steps</button><button id="walk-reset">Start again</button></div>
+          <p class="mono small" id="walk-sum" style="margin:14px 0 6px;min-height:3em"></p>
+          <div class="stats"><div class="stat"><span class="label">Steps</span><span class="value" id="walk-n" style="font-size:1.4rem"></span></div>
+            <div class="stat"><span class="label">Time</span><span class="value" id="walk-t" style="font-size:1.4rem"></span></div>
+            <div class="stat"><span class="label">Badness</span><span class="value" id="walk-b" style="font-size:1.4rem"></span></div></div>
+          <div id="walk-note" class="callout" style="margin-bottom:0"></div>
+        </div>
+      </div>
+      <details class="why"><summary>Why do the steps get shorter by themselves?</summary>
+        <p>Because each step is a part of the slope, and the slope gets smaller near the bottom. The hill slows you down exactly where you need to be careful.</p></details>
+
+      <div class="stop"><strong>A good place to stop.</strong> You now know what a derivative is, and you've done gradient descent by hand. Come back for part 2 whenever you like.</div>
+
+      <h2 style="margin-top:36px">Part 2: Many knobs at once</h2>
+      <p>One slope for each knob, all in one list. Then the shortcut that makes it possible for billions of knobs.</p>
+      <div id="video-2"></div>
+
+      <h3>The hill from above</h3>
+      <p>Two knobs now: baking time and spoons of sugar. Every ring joins places with the same badness. <strong>Drag the point anywhere.</strong>
+        The <span class="c-error">orange arrow</span> is the gradient: it points uphill. The <span style="color:var(--best);font-weight:600">green arrow</span> is the way to go.</p>
+      <div class="mission" id="m6"><span class="tick"></span><div><strong>Mission 6.</strong> Find a spot where only the sugar needs to change, and the time is already right.</div></div>
+      <div class="mission" id="m7"><span class="tick"></span><div><strong>Mission 7.</strong> Start on the bright edge and walk down with the button until the badness is below 0.2.</div></div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card"><svg id="map-plot"></svg></div>
+        <div class="card">
+          <table class="vocab worked" id="grad-table"></table>
+          <div class="stat" style="margin-top:12px"><span class="label">Badness</span><span class="value" id="map-b" style="font-size:1.5rem"></span></div>
+          <p class="small" id="map-say" style="min-height:3em"></p>
+          <div class="row"><button class="primary" id="map-step">Step downhill</button><button id="map-start">Jump to 8 minutes, 8 spoons</button></div>
+        </div>
+      </div>
+      <details class="why"><summary>Why does the arrow cross the rings straight, and not at an angle?</summary>
+        <p>Walking along a ring keeps the badness the same, so that direction does nothing for you. All of the change happens straight across the rings.
+          That's the steepest way up, and turning around gives you the steepest way down.</p></details>
+
+      <h3>Changes that travel: the chain rule</h3>
+      <p>The dial changes the oven's temperature, and the temperature changes the colour. How much does <strong>one click</strong> change the colour?</p>
+      <div class="mission" id="m8"><span class="tick"></span><div><strong>Mission 8.</strong> One click gives 10 shades at the moment. Find a <em>different</em> oven and a different dough that also give exactly 10.</div></div>
+      <div class="card" style="margin-top:14px">
+        <div class="chain" id="chain"></div>
+        <div class="grid-even" style="margin-top:14px">
+          <div class="slider" style="grid-template-columns:150px 1fr 60px"><span>degrees per click</span><input type="range" id="c1" min="5" max="40" step="5" value="20" aria-label="degrees per click"><output id="c1-out"></output></div>
+          <div class="slider" style="grid-template-columns:150px 1fr 60px"><span>shades per degree</span><input type="range" id="c2" min="-1" max="1" step="0.05" value="0.5" aria-label="shades per degree"><output id="c2-out"></output></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="primary" id="click-dial">Turn the dial one click</button><button id="reset-dial">Reset the dial</button></div>
+        <div class="callout good" id="chain-say" style="margin-bottom:0"></div>
+      </div>
+      <details class="why"><summary>Why is this the most important rule in deep learning?</summary>
+        <p>A neural network is a very long chain: a knob changes a number, which changes another number, and so on, until the loss at the end.
+          Multiplying along the chain tells you what every knob does to the loss. Doing it from the end to the start, and reusing the shared parts, is called
+          <em>backpropagation</em>. It finds the slopes of all the knobs in a single walk back.</p></details>
+    </section>
+
+    <!-- 4 MATHS -->
+    <section class="step" id="derive">
+      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Maths</div><h2>The same things with real numbers</h2></div></div>
+      <h3 style="margin-top:0">A slope from tiny nudges</h3>
+      <p>We stand at 8 minutes. The badness there is (8 − 12) × (8 − 12) = 16. <strong>Click a row</strong> to see the sum.</p>
+      <div class="card"><div style="overflow-x:auto"><table class="vocab worked" id="limit-table"></table></div>
+        <div class="callout" id="limit-how" style="margin-bottom:0"></div></div>
+
+      <h3>The pattern</h3>
+      <div class="card">
+        <table class="vocab worked">
+          <tr><th>Time</th><th>Distance from 12</th><th>Slope</th><th>Slope ÷ distance</th></tr>
+          <tr><td>8</td><td>−4</td><td class="c-error">−8</td><td><b>2</b></td></tr>
+          <tr><td>10</td><td>−2</td><td class="c-error">−4</td><td><b>2</b></td></tr>
+          <tr><td>14</td><td>2</td><td class="c-error">4</td><td><b>2</b></td></tr>
+          <tr><td>17</td><td>5</td><td class="c-error">10</td><td><b>2</b></td></tr>
+        </table>
+        <p class="small muted" style="margin:10px 0 0">It's always 2. So the slope of “something × itself” is <b>2 × that something</b>. You've just found your first rule of calculus.</p>
+      </div>
+
+      <h3>A chain with real exam scores</h3>
+      <p>One student from Module 01: studied 8 hours, scored 76. The line starts at 15 and has a steepness of 2.5, so it guesses 15 + 2.5 × 8 = 35.
+        What does the steepness knob do to the loss?</p>
+      <div class="card" style="overflow-x:auto">
+        <table class="vocab worked">
+          <tr><th>Link in the chain</th><th>Question</th><th>Slope</th></tr>
+          <tr><td>steepness → guess</td><td>Steepness up by 1: how much does the guess change?</td><td><b>8</b> (the hours)</td></tr>
+          <tr><td>guess → miss</td><td>Guess up by 1: how much does the miss change?</td><td><b>−1</b></td></tr>
+          <tr><td>miss → squared miss</td><td>2 × the miss, and the miss is 76 − 35 = 41</td><td><b>82</b></td></tr>
+          <tfoot><tr><td colspan="2">Multiply all three: 8 × (−1) × 82</td><td class="c-error">−656</td></tr></tfoot>
+        </table>
+        <p style="margin:12px 0 0"><button id="grad-check">Check it with a nudge</button> <span id="grad-check-out" class="mono small"></span></p>
+      </div>
+
+      <h3>Now in shorthand</h3>
+      <p>Mathematicians write “a tiny change in” as the letter <b>d</b>. That's most of the secret code. <span class="hint">Move your mouse over a symbol to see it in the picture.</span></p>
+      <div class="grid-2">
+        <div class="math-steps" id="math">
+          <div class="math-step">
+            <div class="title">The derivative (a slope at one point)</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-slope}{\text{slope}} = \frac{\htmlClass{hl-rise}{dB}}{\htmlClass{hl-run}{dt}} \approx \frac{\htmlClass{hl-rise}{B(t+h) - B(t)}}{\htmlClass{hl-run}{h}}"></div>
+            <p class="say">a tiny change in badness, divided by a tiny change in time</p>
+            <p><span data-tex="B(t)"></span> means “the badness at time t”. <span data-tex="h"></span> is the nudge. The wavy equals sign means “almost the same”, and it gets better as h shrinks.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">The rule you found</div>
+            <div class="tex" data-tex-display="B = (t-12)^2 \quad\Rightarrow\quad \frac{dB}{dt} = 2\,(t-12)"></div>
+            <p class="say">the slope of something squared is 2 times that something</p>
+          </div>
+          <div class="math-step">
+            <div class="title">The gradient (one slope for each knob)</div>
+            <div class="tex" data-tex-display="\nabla B = \left(\frac{\partial B}{\partial t},\; \frac{\partial B}{\partial s}\right) = (-8,\; 12)"></div>
+            <p class="say">a list: the slope for the time, the slope for the sugar</p>
+            <p>The curly <span data-tex="\partial"></span> is only a d that says “the other knobs stay still”. The triangle <span data-tex="\nabla"></span> means “all the slopes in one list”.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">The chain rule</div>
+            <div class="tex" data-tex-display="\frac{d\,\text{colour}}{d\,\text{dial}} = \frac{d\,\text{temperature}}{d\,\text{dial}} \times \frac{d\,\text{colour}}{d\,\text{temperature}}"></div>
+            <p class="say">multiply the slopes along the way</p>
+          </div>
+          <div class="math-step">
+            <div class="title">One step of gradient descent</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-next}{t_{\text{new}}} = t - \htmlClass{hl-next}{\eta} \times \htmlClass{hl-slope}{\frac{dB}{dt}}"></div>
+            <p class="say">new time = old time − step size × slope</p>
+            <p><span data-tex="\eta"></span> (say “eta”) is the learning rate. The minus is there because the slope points uphill and you want to go down.</p>
+          </div>
+        </div>
+        <div class="sticky"><div class="card"><svg id="sym-plot"></svg></div></div>
+      </div>
+      <details class="why deeper"><summary>Go deeper (optional): why exactly 2?</summary>
+        <p>Call the distance from 12 “m”. After a nudge h, the badness is (m + h) × (m + h) = m² + 2mh + h². Subtract the old badness m², and 2mh + h² is left.
+          Divide by h, and you get <b>2m + h</b>. Now let the nudge h shrink to nothing: only 2m remains. That's why −7 (nudge 1), −7.9 (nudge 0.1) and −7.99 (nudge 0.01) close in on −8.</p></details>
+      <details class="why deeper"><summary>Go deeper (optional): a few more shortcuts</summary>
+        <p>You never need to learn these by heart, because software knows them. A number that doesn't change has slope 0. The slope of 5t is 5. The slope of t² is 2t, and of t³ it's 3t².
+          The slope of a sum is the sum of the slopes. With these and the chain rule, a computer can find the slope of almost anything.</p></details>
+
+      <h3>The words you now know</h3>
+      <div class="card" style="padding:6px 12px">
+        <table class="vocab">
+          <tr><th>Word</th><th>What it means</th><th>In our example</th></tr>
+          <tr><td><strong>Slope</strong></td><td>How much one thing changes when you nudge another</td><td>−8 points per minute</td></tr>
+          <tr><td><strong>Derivative</strong></td><td>The slope at one exact spot, from a very tiny nudge</td><td>−8 at 8 minutes</td></tr>
+          <tr><td><strong>Partial derivative</strong></td><td>The slope for one knob while the others stay still</td><td>12 for the sugar</td></tr>
+          <tr><td><strong>Gradient</strong></td><td>All the slopes in one list. It points uphill.</td><td>(−8, 12)</td></tr>
+          <tr><td><strong>Gradient descent</strong></td><td>Step against the gradient, again and again</td><td>8 → 8.8 → 9.44 → …</td></tr>
+          <tr><td><strong>Learning rate</strong></td><td>How big your steps are</td><td>0.1</td></tr>
+          <tr><td><strong>Chain rule</strong></td><td>Multiply the slopes along the way</td><td>20 × 0.5 = 10</td></tr>
+          <tr><td><strong>Backpropagation</strong></td><td>The chain rule, worked backwards through a whole network</td><td>Module 13</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 BUILD WITH AI -->
+    <section class="step" id="build">
+      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Build with AI</div><h2>Make sure it really goes downhill</h2></div></div>
+      <p>Training code is easy to get slightly wrong, and it often still runs. You now have a tool to catch that: the nudge.</p>
+
+      <h3>Ask</h3>
+      <div class="card" id="ask-predict"></div>
+      <div class="card">
+        <p style="margin-top:0"><strong>Try it for real.</strong> Copy this and paste it into your chat with Claude.</p>
+        <pre class="request" id="request">In the Module 03 notebook, train the line from Module 01 with gradient descent.
+
+Data: the 12 students (hours studied, exam score). Start with starting point 15 and steepness 2.5.
+Loss: the average of the squared misses. Learning rate 0.01, 1000 steps.
+
+Before training, compare both slopes with a tiny nudge (0.0001) and show me the two results side by side.
+Then draw the loss after every step, and the line before and after.
+Explain each line of code in plain English, and ask me what I would check.</pre>
+        <button data-copy-from="request">Copy the request</button>
+      </div>
+
+      <h3>Read</h3>
+      <p>Chatbots, image makers and most other modern AI are trained by a loop like this one. Read it from top to bottom.</p>
+      <div class="card codewalk">
+        <div><code>for step in range(1000):</code><span>Do the next lines 1000 times.</span></div>
+        <div><code>miss = real - (start + steepness * hours)</code><span>How far off is every guess right now?</span></div>
+        <div><code>slope_start = average(-2 * miss)</code><span>What does the starting-point knob do to the loss? (chain rule: 2 × miss × −1)</span></div>
+        <div><code>slope_steepness = average(-2 * miss * hours)</code><span>The same for the steepness knob, which also gets multiplied by the hours.</span></div>
+        <div><code>start = start - rate * slope_start</code><span>A small step <b>against</b> the slope. That's what the minus is for.</span></div>
+        <div><code>steepness = steepness - rate * slope_steepness</code><span>And the other knob, at the same time.</span></div>
+      </div>
+
+      <h3>Check</h3>
+      <p>Three pieces of code an AI might give you for the cookies. You know from nudging that at 8 minutes <b>the slope is −8</b>, and that a good step takes you from 8 to <b>8.8</b>. None of these shows an error.</p>
+      <div id="bugs"></div>
+
+      <h3>Judge</h3>
+      <div class="card" id="judge-predict"></div>
+
+      <div class="card" style="margin-top:16px">
+        <p style="margin-top:0"><strong>The lab.</strong> Train the line from Module 01 yourself, check the slopes in three different ways, and watch a training run blow up. Say “open the Module 03 lab” to Claude, or run:</p>
+        <div class="row"><code>uv run marimo edit modules/03-calculus-gradients/notebook.py --watch</code>
+          <button data-copy="uv run marimo edit modules/03-calculus-gradients/notebook.py --watch">Copy</button></div>
+      </div>
+    </section>
+
+    <!-- 6 BREAK -->
+    <section class="step" id="break">
+      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Break</div><h2>Where slopes let you down</h2></div></div>
+      <h3 style="margin-top:0">A valley behind the hill</h3>
+      <p>This path is bumpy. The walker only feels the ground under its feet. <strong>Drag the start</strong>, then let it walk. From where does it find the deepest valley?</p>
+      <div class="grid-2">
+        <div class="card"><svg id="bump-plot"></svg></div>
+        <div class="card">
+          <div class="row"><button class="primary" id="bump-go">Walk downhill</button><button id="bump-clear">Clear the paths</button></div>
+          <div id="bump-note" class="callout"></div>
+          <p class="small muted" style="margin-bottom:0">With a slope of 0 the walker stops. It has no way of knowing that there's something better on the other side.</p>
+        </div>
+      </div>
+
+      <h3>Can a nudge be too small?</h3>
+      <div class="card" id="break-predict"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="slider" style="grid-template-columns:90px minmax(0,1fr) minmax(90px,170px)"><span>size of the nudge</span><input type="range" id="eps" min="0" max="17" step="1" value="1" aria-label="size of the nudge"><output id="eps-out"></output></div>
+        <div class="stats" style="margin-top:12px"><div class="stat"><span class="label">Slope at 8 minutes, worked out by your computer right now</span><span class="value" id="eps-val"></span></div></div>
+        <div id="eps-note" class="callout" style="margin-bottom:0"></div>
+      </div>
+      <details class="why"><summary>Why does that happen?</summary>
+        <p>A computer keeps only about 16 digits of every number. If the nudge is so tiny that it changes only the 17th digit, the computer throws it away.
+          Then nothing seems to change, and the slope comes out as 0 or as nonsense. For a gradient check, a nudge around 0.0001 to 0.000001 is a good choice.</p></details>
+    </section>
+
+    <!-- 7 CHECK -->
+    <section class="step" id="check">
+      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Check</div><h2>See what stuck</h2></div></div>
+      <div class="card" id="quiz"></div>
+      <h3>Explain it back</h3>
+      <div class="card" id="teachback"></div>
+    </section>
+
+    <!-- 8 CARD -->
+    <section class="step" id="card">
+      <div class="step-head"><span class="step-num">8</span><div><div class="step-kind">Card</div><h2>Keep this</h2></div></div>
+      <div class="card">
+        <div class="grid-even">
+          <div>
+            <h3 style="margin-top:0">The ideas</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li><strong>Slope</strong>: nudge the input, see what the output does, divide.</li>
+              <li><strong>Minus</strong>: turning the knob up helps. <strong>Plus</strong>: turn it down. <strong>Zero</strong>: flat.</li>
+              <li><strong>Gradient</strong>: one slope for every knob, in a list. It points uphill.</li>
+              <li><strong>Step</strong>: new = old − learning rate × slope.</li>
+              <li><strong>Chain rule</strong>: multiply the slopes along the way.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Before you trust training code</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li>Does the calculated slope match a tiny nudge?</li>
+              <li>Is there a minus in the step?</li>
+              <li>Does the loss go down in the first few steps?</li>
+              <li>Loss jumping up or “nan”? Try a smaller learning rate.</li>
+              <li>Stuck? Try again from a different starting point.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="small muted" style="margin-bottom:0">Saved as <code>modules/03-calculus-gradients/card.md</code>.</p>
+        <div class="row" style="margin-top:10px"><button class="primary" id="card-done">Module complete ✓</button>
+          <span class="small muted">Next: <strong>04 Probability &amp; statistics</strong>, or how to guess well when you can't be sure. Say “build module 04” to Claude.</span></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Module 03 · ML Playground</footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

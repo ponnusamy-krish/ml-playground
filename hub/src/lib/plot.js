@@ -98,6 +98,12 @@ export function arrow(parent, { color = "var(--ink)", width = 3 } = {}) {
   };
 }
 
+/** Highlight layer `name` (null = none) and dim the rest. Layers in `keep` stay visible. Works for any layer name. */
+export function highlight(svg, name, keep = []) {
+  if (name) svg.dataset.hl = name; else delete svg.dataset.hl;
+  svg.querySelectorAll(".layer, .ghost").forEach((g) => g.classList.toggle("lit", !!name && [name, ...keep].some((n) => g.classList.contains("layer-" + n))));
+}
+
 /** Convert a pointer event to SVG user coordinates. */
 export function svgPoint(svg, evt) {
   const pt = svg.createSVGPoint();

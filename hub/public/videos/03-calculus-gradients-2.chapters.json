@@ -1,0 +1,72 @@
+[
+ {
+  "id": "hook",
+  "title": "More than one knob",
+  "start": 0.0
+ },
+ {
+  "id": "two",
+  "title": "Two knobs, one badness",
+  "start": 25.067
+ },
+ {
+  "id": "one",
+  "title": "One knob at a time",
+  "start": 46.1
+ },
+ {
+  "id": "gradient",
+  "title": "The gradient",
+  "start": 79.567
+ },
+ {
+  "id": "map",
+  "title": "The view from above",
+  "start": 101.867
+ },
+ {
+  "id": "guess",
+  "title": "Which knob?",
+  "start": 132.3
+ },
+ {
+  "id": "walk",
+  "title": "All knobs at once",
+  "start": 156.033
+ },
+ {
+  "id": "billion",
+  "title": "A billion nudges?",
+  "start": 189.933
+ },
+ {
+  "id": "chain",
+  "title": "The chain rule",
+  "start": 209.233
+ },
+ {
+  "id": "student",
+  "title": "A real chain",
+  "start": 250.9
+ },
+ {
+  "id": "backward",
+  "title": "Working backwards",
+  "start": 299.333
+ },
+ {
+  "id": "check",
+  "title": "How you check it",
+  "start": 331.733
+ },
+ {
+  "id": "recap",
+  "title": "The whole idea",
+  "start": 358.166
+ },
+ {
+  "id": "outro",
+  "title": "Your turn",
+  "start": 381.266
+ }
+]

@@ -15,7 +15,7 @@ The full roadmap is in `PLAN.md`. Where the learner is right now is in `progress
 
 ## Beginner rules (apply to pages, videos, notebooks, cards and chat)
 
-0. **One everyday story per module** that carries every idea (Module 01: exam scores, Module 02: picking a movie).
+0. **One everyday story per module** that carries every idea (Module 01: exam scores, Module 02: picking a movie, Module 03: baking cookies).
 1. **Why first.** Start each idea with the problem it solves ("the misses cancel out, so...").
 2. **No word before its explanation.** Plain word first, then the proper name: "the miss (its proper name is the *residual*)".
 3. **Everyday example → picture → real numbers → symbol.** Never start with a formula.
@@ -53,7 +53,8 @@ plain English, then ask them how they would check it. Don't declare it correct b
 - Intuition before notation. Never introduce a symbol without pointing at what it means on screen.
 - When the learner is confused, offer a quick "show me" visual (an inline widget or a small
   explorable) before re-explaining in words.
-- Every 3 modules, start the session with a 5-question **spaced review** mixing older modules.
+- Every module page opens with a short review of older modules. Every 3 modules, also start the session with a
+  5-question **spaced review** in chat.
 - After each Check / teach-back, **update `progress.md`**: mark the module, note what is solid,
   what is shaky, and what to revisit. Also flip the module's `status` in `hub/src/modules.js`.
 

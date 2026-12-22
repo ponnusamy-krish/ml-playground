@@ -1,0 +1,77 @@
+[
+ {
+  "id": "hook",
+  "title": "The perfect cookie",
+  "start": 0.0
+ },
+ {
+  "id": "why",
+  "title": "Why we need this",
+  "start": 31.3
+ },
+ {
+  "id": "badness",
+  "title": "A number for bad cookies",
+  "start": 60.567
+ },
+ {
+  "id": "nudge",
+  "title": "Give it a nudge",
+  "start": 95.9
+ },
+ {
+  "id": "slope",
+  "title": "What a slope is",
+  "start": 126.633
+ },
+ {
+  "id": "guess",
+  "title": "Up or down?",
+  "start": 158.533
+ },
+ {
+  "id": "sign",
+  "title": "Reading the sign",
+  "start": 177.133
+ },
+ {
+  "id": "tiny",
+  "title": "Why the nudge must be tiny",
+  "start": 201.533
+ },
+ {
+  "id": "zoom",
+  "title": "Looking through a magnifying glass",
+  "start": 237.067
+ },
+ {
+  "id": "pattern",
+  "title": "The shortcut",
+  "start": 265.567
+ },
+ {
+  "id": "walk",
+  "title": "Walking downhill",
+  "start": 306.567
+ },
+ {
+  "id": "step",
+  "title": "How big a step?",
+  "start": 344.1
+ },
+ {
+  "id": "flat",
+  "title": "When flat is not the bottom",
+  "start": 377.333
+ },
+ {
+  "id": "recap",
+  "title": "The whole idea",
+  "start": 398.8
+ },
+ {
+  "id": "outro",
+  "title": "Your turn",
+  "start": 416.5
+ }
+]

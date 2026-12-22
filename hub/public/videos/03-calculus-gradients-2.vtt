@@ -1,0 +1,259 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.233
+In part 1, we had a single knob, the baking time.
+
+00:00:03.833 --> 00:00:06.153
+But a real recipe has more than one.
+
+00:00:06.753 --> 00:00:10.988
+There's sugar, butter, the heat of the oven, and all of them matter.
+
+00:00:11.588 --> 00:00:14.161
+A modern AI even has billions of knobs.
+
+00:00:14.761 --> 00:00:18.743
+So which one should you turn, in which direction, and how far?
+
+00:00:19.343 --> 00:00:24.078
+That's the question we'll answer now, and the answer is surprisingly simple.
+
+00:00:25.067 --> 00:00:29.052
+Let's take two knobs, the baking time and the spoons of sugar.
+
+00:00:29.652 --> 00:00:33.291
+The best cookie needs 12 minutes and 5 spoons.
+
+00:00:33.891 --> 00:00:38.787
+Our first try is 8 minutes and 8 spoons, so it's too raw and too sweet.
+
+00:00:39.387 --> 00:00:41.048
+Its badness is 34.
+
+00:00:41.648 --> 00:00:45.119
+Now we want to know what each knob is doing to that number.
+
+00:00:46.100 --> 00:00:50.500
+Here's the trick, change only one knob, and keep the other one still.
+
+00:00:51.100 --> 00:00:54.349
+First we nudge the time, and leave the sugar alone.
+
+00:00:54.949 --> 00:00:58.583
+The slope is minus 8, so a longer time makes it better.
+
+00:00:59.183 --> 00:01:02.503
+Then we put the time back, and nudge only the sugar.
+
+00:01:03.103 --> 00:01:07.083
+Now the slope is plus 12, so more sugar makes it worse.
+
+00:01:07.683 --> 00:01:09.580
+Why not nudge both together?
+
+00:01:10.180 --> 00:01:13.152
+Because then you couldn't tell which one made the difference.
+
+00:01:13.752 --> 00:01:18.572
+A slope for one knob, while the others stay still, is called a partial derivative.
+
+00:01:19.567 --> 00:01:24.966
+So now we have two slopes, minus 8 for the time, and plus 12 for the sugar.
+
+00:01:25.566 --> 00:01:27.443
+Let's write them down as a list.
+
+00:01:28.043 --> 00:01:32.279
+A list of numbers in a fixed order, you know this one, it's a vector.
+
+00:01:32.879 --> 00:01:36.696
+This vector of slopes has a name, it's called the gradient.
+
+00:01:37.296 --> 00:01:40.869
+And that is all a gradient is, one slope for every knob.
+
+00:01:41.867 --> 00:01:44.811
+Because it's a vector, we can draw it as an arrow.
+
+00:01:45.411 --> 00:01:48.895
+Let's look at the valley from above, like on a hiking map.
+
+00:01:49.495 --> 00:01:54.946
+Every ring connects places with the same badness, and the lowest point is in the middle.
+
+00:01:55.546 --> 00:01:58.861
+This is where we are, 8 minutes and 8 spoons.
+
+00:01:59.461 --> 00:02:01.528
+And this arrow is the gradient.
+
+00:02:02.128 --> 00:02:06.894
+It points in the direction where the badness grows fastest, straight up the hill.
+
+00:02:07.494 --> 00:02:11.319
+So if you want to go down, you walk in the opposite direction.
+
+00:02:12.300 --> 00:02:13.877
+Let's see if you can read one.
+
+00:02:14.477 --> 00:02:19.230
+At a different spot, the gradient is 8 for the time, and 0 for the sugar.
+
+00:02:19.830 --> 00:02:22.252
+What should you do with the two knobs?
+
+00:02:26.252 --> 00:02:30.078
+Bake a bit shorter, because the slope for the time is plus.
+
+00:02:30.678 --> 00:02:35.041
+And leave the sugar alone, because a small change there makes no difference.
+
+00:02:36.033 --> 00:02:38.435
+Now we turn both knobs in one go.
+
+00:02:39.035 --> 00:02:43.683
+Each knob moves by a tenth of its own slope, in the opposite direction.
+
+00:02:44.283 --> 00:02:49.603
+So the time goes from 8 to 8.8, and the sugar goes from 8 to 6.8.
+
+00:02:50.203 --> 00:02:53.588
+The badness drops from 34 to about 17.
+
+00:02:54.188 --> 00:02:57.617
+Then we measure the gradient again, and take the next step.
+
+00:02:58.217 --> 00:03:04.197
+Each knob gets its own correction, a big one if it matters a lot, and a small one if it doesn't.
+
+00:03:04.797 --> 00:03:08.947
+After a handful of steps, we are very close to the perfect cookie.
+
+00:03:09.933 --> 00:03:12.010
+With two knobs, nudging is easy.
+
+00:03:12.610 --> 00:03:15.050
+But what about a billion knobs?
+
+00:03:15.650 --> 00:03:19.875
+You would have to run the whole model a billion times, just to take one single step.
+
+00:03:20.475 --> 00:03:24.876
+That would take years for one step, and training needs thousands of them.
+
+00:03:25.476 --> 00:03:28.249
+So there must be a better way, and there is.
+
+00:03:29.233 --> 00:03:31.528
+Let's go back to the kitchen for a moment.
+
+00:03:32.128 --> 00:03:38.862
+You turn the dial on the oven, that changes the temperature, and the temperature changes how brown the cookies get.
+
+00:03:39.462 --> 00:03:43.113
+One click on the dial makes the oven 20 degrees hotter.
+
+00:03:43.713 --> 00:03:47.126
+And each degree makes the cookies half a shade browner.
+
+00:03:47.726 --> 00:03:50.671
+So how much does one click change the colour?
+
+00:03:51.271 --> 00:03:54.499
+20 times one half, that's 10 shades.
+
+00:03:55.099 --> 00:04:00.294
+You simply multiply the slopes along the way, and that's called the chain rule.
+
+00:04:00.894 --> 00:04:02.142
+Why do we multiply?
+
+00:04:02.742 --> 00:04:09.909
+Because each step passes its change on to the next one, and makes it bigger or smaller, like gears in a clock.
+
+00:04:10.900 --> 00:04:14.476
+Now let's use this on the exam scores from Module 1.
+
+00:04:15.076 --> 00:04:20.918
+One student learned for 8 hours, and scored 76, but our line guessed 35.
+
+00:04:21.518 --> 00:04:27.663
+So the miss is 41, and we want to know how the steepness knob affects the squared miss.
+
+00:04:28.263 --> 00:04:35.055
+If the steepness goes up by 1, the guess goes up by 8, because the student learned for 8 hours.
+
+00:04:35.655 --> 00:04:39.222
+If the guess goes up by 1, the miss goes down by 1.
+
+00:04:39.822 --> 00:04:44.939
+And the square changes by 2 times the miss, that's 82, as we saw in part 1.
+
+00:04:45.539 --> 00:04:51.283
+Now multiply the three slopes along the chain, 8 times minus 1 times 82.
+
+00:04:51.883 --> 00:04:54.120
+That gives minus 656.
+
+00:04:54.720 --> 00:04:58.336
+It's a big minus number, so the steepness should clearly go up.
+
+00:04:59.333 --> 00:05:04.234
+In a big network, the chain has many steps, and millions of knobs hang on it.
+
+00:05:04.834 --> 00:05:07.475
+But all of them share the last part of the chain.
+
+00:05:08.075 --> 00:05:11.814
+So the computer starts at the loss, and walks backwards.
+
+00:05:12.414 --> 00:05:16.954
+At every step it keeps what it has already worked out, and uses it again.
+
+00:05:17.554 --> 00:05:21.290
+In one single walk back, it gets the slope for every knob.
+
+00:05:21.891 --> 00:05:26.874
+This is called backpropagation, and without it, modern AI would not exist.
+
+00:05:27.474 --> 00:05:30.757
+You'll build it piece by piece in Module 13.
+
+00:05:31.733 --> 00:05:36.426
+You'll never have to work out these slopes yourself, the software does it for you.
+
+00:05:37.026 --> 00:05:39.030
+But how do you know that it's right?
+
+00:05:39.630 --> 00:05:42.456
+With the simplest tool you have, the nudge.
+
+00:05:43.056 --> 00:05:47.784
+Turn one knob by a tiny amount, and see how much the loss really changes.
+
+00:05:48.384 --> 00:05:52.448
+If the nudge and the calculated slope agree, you can trust it.
+
+00:05:53.048 --> 00:05:57.176
+Professionals do exactly the same, and they call it a gradient check.
+
+00:05:58.166 --> 00:06:00.362
+So here is the whole idea.
+
+00:06:00.962 --> 00:06:04.282
+A gradient is a list with one slope for every knob.
+
+00:06:04.882 --> 00:06:09.118
+It points uphill, so we step the other way, with all knobs at once.
+
+00:06:09.718 --> 00:06:15.283
+And the chain rule finds all of those slopes quickly, by multiplying along the way.
+
+00:06:15.883 --> 00:06:20.267
+That's how a machine learns, from this cookie to the biggest chatbot.
+
+00:06:21.266 --> 00:06:22.578
+Now try it yourself.
+
+00:06:23.178 --> 00:06:27.864
+Scroll down, pick a spot on the map, and walk it down to the perfect cookie.

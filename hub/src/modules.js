@@ -11,7 +11,7 @@ export const STAGES = [
 export const MODULES = [
   { id: "01-what-is-learning", num: 1, stage: 1, status: "ready", title: "What is learning?", blurb: "How a computer finds a pattern in examples. Start here." },
   { id: "02-vectors-matrices", num: 2, stage: 1, status: "ready", title: "Vectors & matrices", blurb: "How computers turn pictures, words and people into lists of numbers." },
-  { id: "03-calculus-gradients", num: 3, stage: 1, status: "planned", title: "Calculus & gradients", blurb: "How to tell which way is downhill, and why that is the key to training." },
+  { id: "03-calculus-gradients", num: 3, stage: 1, status: "ready", title: "Calculus & gradients", blurb: "How to tell which way is downhill, and why that is the key to training." },
   { id: "04-probability", num: 4, stage: 1, status: "planned", title: "Probability & statistics", blurb: "How to make good guesses when you can't be certain." },
   { id: "05-optimization", num: 5, stage: 1, status: "planned", title: "Optimization", blurb: "Faster and smarter ways to walk downhill." },
 
