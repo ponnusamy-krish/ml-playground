@@ -1,6 +1,6 @@
 import { frame, el, drag, svgPoint, viridis } from "../../src/lib/plot.js";
 import { renderAll, linkHover } from "../../src/lib/katex.js";
-import { stepProgress, predict, quiz, teachBack, wireCopyButtons, lessonVideo } from "../../src/lib/widgets.js";
+import { stepProgress, predict, quiz, teachBack, wireCopyButtons, lessonVideo, spotTheBug } from "../../src/lib/widgets.js";
 
 const ID = "01-what-is-learning";
 const $ = (id) => document.getElementById(id);
@@ -123,66 +123,37 @@ function makeScatter(svg, { handles = false, onHandles, width = 560, height = 40
   return { f, update, setHL };
 }
 
-/* ------------------------------------------------------------------ 1 PREDICT */
-
-const PX = [1, 2, 2.5, 3.5, 4, 5, 6, 6.5, 7.5, 8, 8.5, 9.5];
-const PN = [1, -1.5, 2, -1, 0.5, 1.5, -2, 1, -0.5, 1.2];
-const PY = PX.map((x, i) => (i < 10 ? +(25 + 7 * x + PN[i]).toFixed(1) : [30, 38][i - 10]));
-const lineA = ols(PX.slice(0, 10), PY.slice(0, 10));     // nails the 10 healthy students
-const lineB = ols(PX, PY);                                // the true least-squares line
-const lineC = { w: 0, b: mean(PY) };                      // always predict the class average
-const LINES = [["A", lineA], ["B", lineB], ["C", lineC]];
-const pMSE = LINES.map(([, l]) => mse(PX, PY, l.w, l.b));
+/* ------------------------------------------------------------------ 1 PREDICT: guess a score */
 
 {
-  const svg = $("predict-plot");
-  const f = frame(svg, { width: 560, height: 380, ...AXES });
+  const f = frame($("guess-plot"), { width: 560, height: 380, ...AXES });
   const { sx, sy } = f;
-  const sqL = f.layer("sq"), linesL = f.layer("lines"), dataL = f.layer("data");
-  const dashes = ["", "8 5", "2 5"];
-  LINES.forEach(([name, l], k) => {
-    el("line", { x1: sx(0), y1: sy(l.b), x2: sx(10), y2: sy(predictY(10, l.w, l.b)), style: `stroke:var(--ink-2);stroke-width:2.5;stroke-dasharray:${dashes[k]}` }, linesL);
-    const lx = 9.85, ly = predictY(lx, l.w, l.b);
-    el("rect", { x: sx(lx) - 11, y: sy(ly) - 11, width: 22, height: 22, rx: 11, style: "fill:var(--panel);stroke:var(--ink-2)" }, linesL);
-    el("text", { x: sx(lx), y: sy(ly) + 4.5, "text-anchor": "middle", style: "fill:var(--ink);font-weight:700;font-size:13px" }, linesL).textContent = name;
-  });
-  PX.forEach((x, i) => {
-    const ill = i >= 10;
-    el("circle", { cx: sx(x), cy: sy(PY[i]), r: 5.5, style: ill ? "fill:var(--panel);stroke:var(--data);stroke-width:2" : "fill:var(--data)" }, dataL);
-    if (ill) el("text", { x: sx(x), y: sy(PY[i]) + 20, "text-anchor": "middle", style: "font-size:11px" }, dataL).textContent = "ill";
-  });
-
-  const showSquares = (k) => {
-    sqL.innerHTML = "";
-    if (k === null) return;
-    const l = LINES[k][1];
-    PX.forEach((x, i) => {
-      const py = sy(PY[i]), ph = sy(predictY(x, l.w, l.b)), s = Math.abs(py - ph);
-      el("rect", { x: sqX(sx(x), s, sx), y: Math.min(py, ph), width: s, height: s, style: "fill:var(--error);fill-opacity:.15;stroke:var(--error);stroke-opacity:.6" }, sqL);
-    });
+  const hint = f.layer("hint"), dots = f.layer("data"), mine = f.layer("mine");
+  XS.forEach((x, i) => el("circle", { cx: sx(x), cy: sy(YS[i]), r: 5.5, style: "fill:var(--data)" }, dots));
+  el("line", { x1: sx(6), x2: sx(6), y1: sy(0), y2: sy(100), style: "stroke:var(--param);stroke-dasharray:4 4;stroke-width:1.5" }, mine);
+  el("text", { x: sx(6) + 8, y: sy(4), style: "fill:var(--param);font-weight:600" }, mine).textContent = "6 hours";
+  const dot = el("circle", { cx: sx(6), r: 9, style: "fill:var(--model);stroke:var(--panel);stroke-width:3" }, mine);
+  const label = el("text", { x: sx(6) + 16, style: "fill:var(--model);font-weight:700;font-size:14px" }, mine);
+  const input = $("guess"), lock = $("guess-lock");
+  const draw = () => {
+    dot.setAttribute("cy", sy(+input.value)); label.setAttribute("y", sy(+input.value) + 5);
+    label.textContent = `your guess: ${input.value}`;
+    $("guess-val").textContent = input.value;
   };
-
-  predict($("predict-box"), {
-    key: "lines",
-    question: "Which line has the smallest mean squared error?",
-    options: [
-      "<b>A</b>: almost perfect for 10 of the 12 students",
-      "<b>B</b>: a compromise that's a bit off for everyone",
-      "<b>C</b>: flat, always predicts the class average",
-    ],
-    correct: 1,
-    explain: () => `
-      <div class="mono small" style="margin:8px 0">MSE &nbsp; A: ${fmt(pMSE[0])} &nbsp;·&nbsp; B: ${fmt(pMSE[1])} &nbsp;·&nbsp; C: ${fmt(pMSE[2])}</div>
-      Line A misses the two ill students by more than 50 points each. <em>Squared</em>, that's about 2,900 each, far more than all of B's
-      medium misses put together. Even lazy line C beats A. Squaring makes the loss hate big misses. See it as areas:
-      <div class="row" style="margin-top:8px">${LINES.map(([n], k) => `<button data-sq="${k}">squares for ${n}</button>`).join("")}<button data-sq="">hide</button></div>`,
-    onAnswer: (i, ok, silent) => {
-      progress.done("predict");
-      $("predict-box").querySelectorAll("[data-sq]").forEach((b) =>
-        b.addEventListener("click", () => showSquares(b.dataset.sq === "" ? null : +b.dataset.sq)));
-      if (!silent) showSquares(0);
-    },
-  }, S);
+  const reveal = () => {
+    const g = +input.value, line = predictY(6, BEST.w, BEST.b);
+    input.disabled = lock.disabled = true;
+    $("guess-hint").style.display = "none";
+    el("line", { x1: sx(0), y1: sy(BEST.b), x2: sx(10), y2: sy(predictY(10, BEST.w, BEST.b)), style: "stroke:var(--best);stroke-width:3;stroke-dasharray:7 5" }, hint);
+    const off = Math.abs(g - line);
+    $("guess-reveal").innerHTML = `<div class="reveal callout good"><strong>${off <= 9 ? "That fits the pattern well." : "Good, you committed to a guess."}</strong>
+      The dots suggest about ${line.toFixed(0)}. You said ${g}.
+      <p style="margin:.6em 0 0">Think about how you decided. You looked at past examples, spotted that more hours usually means a higher score, and used that on
+      someone new. <strong>That is machine learning.</strong> The rest of this page shows how a computer does it.</p></div>`;
+  };
+  input.addEventListener("input", draw);
+  lock.addEventListener("click", () => { S.set("guess6", +input.value); progress.done("predict"); reveal(); });
+  if (S.get("guess6") !== undefined) { input.value = S.get("guess6"); draw(); reveal(); } else draw();
 }
 
 /* ------------------------------------------------------------------ 2 WATCH */
@@ -202,6 +173,15 @@ function setState(w, b, { record = true } = {}) {
   S.set("w", state.w); S.set("b", state.b);
   render(record);
 }
+
+/** Tick off a mission and remember it. */
+function mission(id) {
+  $(id).classList.add("done");
+  if (!S.get(id)) S.set(id, true);
+}
+["m1", "m2", "m3"].forEach((id) => { if (S.get(id)) mission(id); });
+const touched = new Set();
+const touch = (k) => { touched.add(k); if (touched.has("w") && touched.has("b")) mission("m1"); };
 
 const opts = () => ({ showSq: $("tog-sq").checked, showRes: $("tog-res").checked });
 
@@ -223,6 +203,8 @@ $("tog-res").addEventListener("change", () => render(false));
 
 // sliders
 const wIn = $("w"), bIn = $("b");
+wIn.addEventListener("input", () => touch("w"));
+bIn.addEventListener("input", () => touch("b"));
 wIn.addEventListener("input", () => setState(+wIn.value, state.b));
 bIn.addEventListener("input", () => setState(state.w, +bIn.value));
 
@@ -233,7 +215,7 @@ let lastPush = 0;
 function drawHistory() {
   hist.innerHTML = "";
   if (history.length < 2) {
-    el("text", { x: 160, y: 44, "text-anchor": "middle" }, hist).textContent = "move the line to start your curve";
+    el("text", { x: 160, y: 44, "text-anchor": "middle" }, hist).textContent = "move the line to start";
     return;
   }
   const max = Math.max(...history, BEST_MSE * 2);
@@ -246,7 +228,7 @@ function drawHistory() {
 }
 
 const TARGET = BEST_MSE * 1.1;
-$("target-text").innerHTML = `Bar = how far you are from the best possible line. Goal: get your loss under <b>${fmt(TARGET)}</b>.`;
+$("target-num").textContent = Math.round(TARGET);
 
 function renderReadouts(record) {
   const m = mse(XS, YS, state.w, state.b);
@@ -255,6 +237,9 @@ function renderReadouts(record) {
   wIn.value = state.w; bIn.value = state.b;
   $("w-out").textContent = state.w.toFixed(1);
   $("b-out").textContent = state.b.toFixed(1);
+  $("say-b").textContent = `${state.b.toFixed(0)} points`;
+  $("say-w").textContent = `${state.w.toFixed(1)} points`;
+  renderWorked();
   const excess = Math.log(m / BEST_MSE) / Math.log(3000 / BEST_MSE);
   $("mse-meter").style.width = `${Math.max(1.5, Math.min(1, excess) * 100)}%`;
   if (record) {
@@ -265,18 +250,36 @@ function renderReadouts(record) {
   $("mse-best").textContent = isFinite(bestSeen) ? fmt(bestSeen) : "–";
   drawHistory();
   if (m <= TARGET && !$("see-win").innerHTML) {
-    $("see-win").innerHTML = `<div class="callout good reveal"><strong>Nailed it.</strong> You're within 10% of the best possible line
-      (MSE ${fmt(BEST_MSE)}, at w = ${BEST.w.toFixed(2)}, b = ${BEST.b.toFixed(2)}). You just trained a model by hand:
-      <em>you</em> were the optimizer. Your learning curve above is what a training log looks like.</div>`;
+    $("see-win").innerHTML = `<div class="callout good reveal"><strong>You did it.</strong> The best possible line has a loss of about ${BEST_MSE.toFixed(0)}:
+      it starts at ${BEST.b.toFixed(0)} and adds ${BEST.w.toFixed(1)} points per hour. You looked at how wrong you were, turned a knob, and looked again.
+      When people say an AI is “training”, that is what it's doing.</div>`;
+    mission("m2");
     progress.done("see");
   }
 }
 
-/* ------------------------------------------------------------------ 2 SEE: loss landscape */
+/** The 3-student sum in the Maths section, always using the learner's current line. */
+const WORKED = [2, 6, 10]; // students at 2, 5 and 8 hours
+function renderWorked() {
+  const n = (v) => (Math.abs(v) < 0.05 ? "0" : v.toFixed(1).replace(/\.0$/, "")).replace("-", "−");
+  const n2 = (v) => v.toFixed(2).replace(/\.?0+$/, ""); // squares need 2 decimals to match a calculator
+  let sum = 0;
+  $("worked").innerHTML = WORKED.map((i) => {
+    const g = predictY(XS[i], state.w, state.b), miss = YS[i] - g;
+    sum += miss * miss;
+    return `<tr><td>${XS[i]}</td><td>${n(state.b)} + ${n(state.w)} × ${XS[i]} = <b class="c-model">${n(g)}</b></td><td>${n(YS[i])}</td>
+      <td class="c-error">${n(miss)}</td><td class="c-error">${n2(miss * miss)}</td></tr>`;
+  }).join("");
+  $("worked-avg").innerHTML = `<b class="c-error">${n2(sum / WORKED.length)}</b>`;
+}
+$("easy-line").addEventListener("click", () => setState(6, 30, { record: false }));
+$("bad-line").addEventListener("click", () => setState(2.5, 15, { record: false }));
+
+/* ------------------------------------------------------------------ 3 SEE: loss landscape */
 
 const land = (() => {
   const svg = $("landscape");
-  const f = frame(svg, { width: 480, height: 400, x: W_RANGE, y: B_RANGE, xLabel: "w (slope)", yLabel: "b (intercept)", xTicks: 8, yTicks: 8 });
+  const f = frame(svg, { width: 480, height: 400, x: W_RANGE, y: B_RANGE, xLabel: "steepness", yLabel: "starting point", xTicks: 8, yTicks: 8 });
   const { sx, sy } = f;
   // heatmap image of log(MSE)
   const cw = 200, ch = 170;
@@ -309,7 +312,7 @@ const land = (() => {
   // capture surface
   const surf = el("rect", { x: x0, y: y0, width: sx(W_RANGE[1]) - x0, height: sy(B_RANGE[0]) - y0, style: "fill:transparent;cursor:crosshair" }, f.layer("surf", { top: true }));
   const setFrom = (pt) => setState(sx.invert(pt.x), sy.invert(pt.y));
-  surf.addEventListener("pointerdown", (e) => setFrom(svgPoint(svg, e)));
+  surf.addEventListener("pointerdown", (e) => { setFrom(svgPoint(svg, e)); mission("m3"); });
   drag(svg, surf, setFrom);
 
   return {
@@ -348,15 +351,14 @@ $("search-btn").addEventListener("click", () => {
       miniView.update(w, b, { showSq: true, showRes: true });
     }
     ring.setAttribute("cx", land.sx(best.w)); ring.setAttribute("cy", land.sy(best.b));
-    $("search-out").textContent = `tested ${k} / ${cands.length} lines · best loss so far ${fmt(best.m)}`;
+    $("search-out").textContent = `tried ${k} of ${cands.length} lines · best so far ${fmt(best.m)}`;
     if (k < cands.length) requestAnimationFrame(step);
     else {
       searching = false;
       $("search-btn").disabled = false;
-      $("search-btn").textContent = "Search again";
+      $("search-btn").textContent = "Try again";
       setState(best.w, best.b, { record: false });
-      $("search-out").innerHTML = `Tested all ${cands.length} lines. Best found: loss <b>${fmt(best.m)}</b>
-        (true best ${fmt(BEST_MSE)}: the grid is too coarse to land on it exactly).`;
+      $("search-out").innerHTML = `Tried all ${cands.length}. The best had a loss of <b>${fmt(best.m)}</b>.`;
     }
   };
   requestAnimationFrame(step);
@@ -388,17 +390,18 @@ function knobs() {
 $("knobs").addEventListener("input", knobs);
 knobs();
 
-/* ------------------------------------------------------------------ 3 DERIVE */
+/* ------------------------------------------------------------------ 4 MATHS */
 
 const deriveView = makeScatter($("derive-plot"), { width: 420, height: 360 });
 views.push(() => deriveView.update(state.w, state.b, { showSq: true, showRes: true }));
+$("worked").addEventListener("mouseenter", () => progress.done("derive"));
 const hovered = new Set();
 linkHover($("math"), (name) => {
   deriveView.setHL(name === "loss" ? "sq" : name);
   $("derive-loss").classList.toggle("hl", name === "loss" || name === "sum");
   if (name) {
     hovered.add(name);
-    if (hovered.size >= 4) progress.done("derive");
+    if (hovered.size >= 3) progress.done("derive");
   }
 });
 
@@ -410,21 +413,60 @@ function render(record = true) {
 }
 render(false);
 
-/* ------------------------------------------------------------------ 4 BUILD */
+/* ------------------------------------------------------------------ 5 BUILD WITH AI */
 
-const buildBtn = $("build-done");
-const markBuild = () => { buildBtn.textContent = "Notebook done ✓"; buildBtn.disabled = true; };
-if (progress.isDone("build")) markBuild();
-buildBtn.addEventListener("click", () => { progress.done("build"); markBuild(); });
+predict($("ask-predict"), {
+  key: "ask",
+  question: "You want a program that guesses exam scores. Which request is more likely to get you something you can trust?",
+  options: [
+    "“Make me an AI that predicts exam scores.”",
+    "“Here are 12 students. Find the straight line that best guesses score from hours, measured by the average squared miss. Show me the line, its loss, and explain it.”",
+  ],
+  correct: 1,
+  explain: `The first one leaves every decision to the AI, and you'd have no way to tell if it chose badly. The second says <b>what data</b>,
+    <b>what kind of rule</b>, <b>what counts as wrong</b> and <b>what to show you</b>. You can only ask like that because you know what those things are.
+    That's why learning the ideas still matters.`,
+}, S);
 
-/* ------------------------------------------------------------------ 5 BREAK */
+spotTheBug($("bugs"), {
+  key: "loss",
+  items: [
+    { title: "Version 1", code: "miss = real_score - guess\nloss = average(miss)", test: "Test result: 0", ok: false,
+      why: "It says 0, but both guesses were wrong. It forgot to square, so +10 and −10 cancelled out. This code runs perfectly and never shows an error." },
+    { title: "Version 2", code: "miss = real_score - guess\nloss = average(miss * miss)", test: "Test result: 100", ok: true,
+      why: "It matches the answer you worked out by hand. One good test isn't proof of everything, but it's real evidence." },
+    { title: "Version 3", code: "miss = real_score - guess\nloss = add_up(miss * miss)", test: "Test result: 200", ok: false,
+      why: "It adds the squares but never takes the average. A class twice as big would look twice as wrong, even with equally good guesses." },
+  ],
+  onComplete: () => progress.done("build"),
+}, S);
+
+{
+  const far = $("far");
+  const update = () => {
+    const h = +far.value, y = predictY(h, BEST.w, BEST.b), note = $("far-note");
+    $("far-out").textContent = `${h} h`;
+    $("far-score").textContent = y.toFixed(0);
+    $("far-score").style.color = y > 100 ? "var(--error)" : "";
+    const [cls, msg] = y > 100
+      ? ["warn", "<strong>The exam only goes up to 100.</strong> The computer doesn't know that. It keeps following its line. Only you can notice."]
+      : h > 9 || h < 1
+        ? ["warn", "<strong>Careful.</strong> No example looked like this student, so the model is guessing outside what it has seen."]
+        : ["good", "This is similar to the examples it learned from, so the guess is reasonable."];
+    note.className = `callout ${cls}`; note.innerHTML = msg;
+  };
+  far.addEventListener("input", update);
+  update();
+}
+
+/* ------------------------------------------------------------------ 6 BREAK */
 
 predict($("break-predict"), {
   key: "outlier",
-  question: "One student studied 9 hours but slept through the exam and scored 10. Out of 12 students, how much will that one point move the best (MSE) line?",
-  options: ["Barely: it's just one of 12 points", "Noticeably: the whole line tilts toward it", "The line will pass right through it"],
+  question: "One student studied for 9 hours, but was ill on the day and scored only 10. Will this one student change the best line much?",
+  options: ["Hardly at all, it's one person out of 13", "Yes, the whole line will tilt towards them", "The line will go exactly through them"],
   correct: 1,
-  explain: "A miss of ~80 points squares to ~6,400, more than every other student's squared miss combined. The line tilts to shrink that one huge square, even if it gets worse for everyone else. Drag the dots below to feel it.",
+  explain: "The line would have guessed about 89, so it misses by about 79. Squared, that's more than 6,000, far bigger than all the other squares together. So the line tilts to shrink that one square, even though it gets worse for everyone else.",
 }, S);
 
 {
@@ -488,40 +530,40 @@ predict($("break-predict"), {
   update();
 }
 
-/* ------------------------------------------------------------------ 6 CHECK */
+/* ------------------------------------------------------------------ 7 CHECK */
 
 quiz($("quiz"), {
-  key: "check",
+  key: "check2",
   questions: [
     {
-      q: "In <span class='mono'>ŷ = w·x + b</span>, which values does learning adjust?",
-      options: ["x and y", "w and b", "ŷ", "the number of students n"],
+      q: "What does “training” a model mean?",
+      options: ["Writing all the rules for it by hand", "Turning its knobs until its guesses are less wrong", "Showing it the answer to every possible question", "Making the computer faster"],
       correct: 1,
-      why: "w and b are the parameters (knobs). x and y are data: fixed. ŷ is the output that results from the knobs.",
+      why: "The computer checks how wrong it is, turns the knobs a little, and checks again. That's all training is.",
     },
     {
-      q: "Two predictions: 70 when the truth was 80, and 75 when the truth was 95. What are their squared errors?",
-      options: ["10 and 20", "100 and 200", "100 and 400", "20 and 40"],
+      q: "One guess is 5 too high and another is 5 too low. Why don't we just add up +5 and −5?",
+      options: ["Computers can't add negative numbers", "They cancel to 0, which hides two mistakes", "The answer would be too big", "It would take too long"],
+      correct: 1,
+      why: "0 looks perfect, but both guesses were wrong. Squaring turns both into 25, so nothing is hidden.",
+    },
+    {
+      q: "Which guess is punished more: one miss of 4, or four misses of 1?",
+      options: ["The same, both add up to 4", "Four misses of 1", "One miss of 4"],
       correct: 2,
-      why: "Misses of 10 and 20 square to 100 and 400. Double the miss, four times the penalty.",
+      why: "4 × 4 = 16, but 1 + 1 + 1 + 1 = 4. Squaring makes one big mistake cost more than several small ones.",
     },
     {
-      q: "A single point on the loss landscape represents…",
-      options: ["one student", "one complete line (one choice of w and b)", "one prediction", "the whole dataset"],
+      q: "Claude gives you a program. It runs without errors and says the loss is 0. What should you do?",
+      options: ["Celebrate, it's perfect", "Be suspicious, and test it on a case where you know the answer", "Ask for a longer program", "Run it again to be sure"],
       correct: 1,
-      why: "The landscape's axes are w and b. Each point is one setting of both knobs, i.e. one whole line, coloured by how wrong it is on all the data.",
+      why: "Zero can mean the misses cancelled out, or that there were too few examples. “It ran” only means there was no crash. A known answer tells you if it's right.",
     },
     {
-      q: "Your model reaches a loss of exactly 0 on its training data. What do you know for sure?",
-      options: ["It will be perfect on new students", "It fits these exact points; nothing is guaranteed for new data", "The data has no noise", "It has too few parameters"],
-      correct: 1,
-      why: "With 2 points any line hits zero loss. Zero training loss can just mean memorising. Judging a model on data it hasn't seen is Module 08.",
-    },
-    {
-      q: "Why can't we train a big neural network by grid search?",
-      options: ["Grid search finds wrong answers", "The number of combinations grows exponentially with the number of parameters", "Computers can't compute the loss fast enough for one model", "Grid search only works for straight lines"],
-      correct: 1,
-      why: "25 values per knob means 25^k combinations. With millions of knobs, that's beyond any computer. Instead we follow the slope downhill: gradient descent (Modules 03 and 05).",
+      q: "A model learned from students who studied 1 to 9 hours. When should you trust it least?",
+      options: ["For a student who studied 3 hours", "For a student who studied 6 hours", "For a student who studied 20 hours"],
+      correct: 2,
+      why: "It never saw anyone like that. It would predict about 160 out of 100 and not notice the problem.",
     },
   ],
   onComplete: () => progress.done("check"),
@@ -529,10 +571,10 @@ quiz($("quiz"), {
 
 teachBack($("teachback"), {
   moduleId: "01 (What is learning?)",
-  prompt: "Explain to a friend who has never heard of machine learning: <strong>what is a model, what is a loss, and what does “learning” mean?</strong> Use the students example. Then paste it to Claude, who will poke holes in it.",
+  prompt: "Imagine a friend asks, <strong>“What does it mean when people say an AI is learning?”</strong> Answer in a few sentences, using the students and the line. Try to use the words <em>model</em> and <em>loss</em>. Then send it to Claude, who will ask you a few friendly questions.",
 }, S);
 
-/* ------------------------------------------------------------------ 7 CARD */
+/* ------------------------------------------------------------------ 8 CARD */
 
 const cardBtn = $("card-done");
 const markCard = () => { cardBtn.textContent = "Module complete ✓"; cardBtn.disabled = true; };

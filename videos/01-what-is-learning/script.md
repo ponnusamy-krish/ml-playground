@@ -1,107 +1,194 @@
 # 01 · What is learning?
 
-> Rules: docs/how-we-teach.md. One idea per segment. Short sentences: each one is an animation cue.
-> Numbers as digits. Sentence numbers below (0-based) are what scene.py waits on with self.until(k).
+> About 10 minutes, for someone who has never seen any of this. Rules: docs/how-we-teach.md.
+> Every new idea starts with WHY we need it. No word is used before it is explained.
+> One sentence per line: each one is an animation cue (self.until(k), counted from 0 in each block).
 
-## hook: The question
-What does it actually mean for a machine to learn?
-It sounds mysterious.
-By the end of this video, you'll see it comes down to three simple ingredients.
-And you'll be able to draw every one of them.
+## hook: You already do this
+You look outside, and you see dark clouds.
+So you take an umbrella.
+Nobody ever gave you a formula for that.
+You have seen dark clouds before, and you remember that rain often followed.
+You learned a pattern from examples.
+Machine learning is a computer doing the same thing.
+In the next ten minutes, we'll build the whole idea from nothing.
+You don't need any maths beyond adding and multiplying.
 
-## data: The data
-Let's start with something concrete.
-Here are 12 students.
-Each dot is one student.
-How far across tells you how many hours they studied.
-How high up tells you their exam score.
-More study means a higher score, roughly, but not exactly.
+## whyml: Why machine learning exists
+First, why do we need this at all?
+Normally, a person writes the rules, and the computer follows them.
+That works well when we know the rules.
+But try writing the rules for recognising a cat in a photo.
+Pointy ears, you might say, but foxes have those too.
+Some rules are simply too hard to write down.
+So we turn it around.
+We give the computer many examples, and let it find the rule for itself.
 
-## model: A model
-Now a new student tells you they studied 6 hours.
-What score would you guess?
-A natural idea is to draw a straight line through the dots, and read the answer off the line.
-That line is our model.
-It's a guess, in a shape we chose.
+## data: The examples
+Let's use an example small enough to see all at once.
+Here is one student, who studied for 2 hours and scored 41.
+We can draw that student as a dot.
+Further right means more hours of study.
+Higher up means a better score.
+Now let's add the other 11 students.
+These examples are called the data.
 
-## knobs: Knobs (parameters)
-A straight line has exactly two knobs.
-The first is the slope, called w.
-It says how many extra points each hour of study is worth.
-The second is the intercept, called b.
-It's where the line starts, at zero hours.
-Turn the knobs, and you get a different line.
-These knobs are the model's parameters.
+## guess: Your first prediction
+Now it's your turn to guess.
+A new student studied for 6 hours, but we don't know the score.
+Look at the dots, and pick a number.
+[pause 4]
+You probably said something between 60 and 75.
+Notice what you just did.
+You looked at past examples, found a pattern, and used it on someone new.
+That is the whole goal of machine learning.
 
-## residual: How wrong?
-So which line is the best one?
-We need a way to measure how wrong a line is.
-Take one student.
-The line predicts a score for them, which we call y hat.
-Their real score is y.
-The gap between the two is called the residual.
-It's simply how far the guess missed.
+## line: A rule for guessing
+Now, how could a computer make that guess?
+It needs the pattern written as a rule it can calculate.
+The simplest pattern we can draw is a straight line.
+To make a guess, start at 6 hours, go up to the line, and read across.
+The line says about 69.
+A rule for guessing like this is called a model.
+Why a straight line, and not a fancy curve?
+Because we always start with the simplest thing that might work.
 
-## square: Why square it
-Now we square each miss.
-Literally: we turn the gap into a square.
-This does two things.
-First, a square is never negative, so misses above and below the line can't cancel out.
-Second, it punishes big misses hard.
-A miss twice as large makes a square with four times the area.
+## knobs: Two knobs
+So how do we describe a line to a computer?
+We only need two numbers, and you can think of them as knobs.
+The first knob is the starting point, the score with no study at all.
+Turning it slides the whole line up or down.
+The second knob is the steepness, the extra points for each hour of study.
+Turning it tilts the line.
+Let's try it with a starting point of 30, and 6 and a half points per hour.
+For 6 hours, that's 30 plus 39, which gives us 69.
+These knobs have a proper name, they are called parameters.
+When you hear that an AI has billions of parameters, it means billions of knobs.
 
-## loss: The loss
-Now do that for every student.
-Then take the average of all the areas.
-That one number is the loss, called the mean squared error.
-A small loss means the line fits well.
-A big loss means it doesn't.
+## whynumber: Why we need a score
+Here are two different lines.
+You can see that the blue one is better.
+But a computer has no eyes, so it can't just look.
+It needs a number that says how wrong a line is.
+If we have that number, then better simply means smaller.
+So let's build that number together.
 
-## predict: Your guess
-Here's a quick test for you.
-If I make this line steeper, will the loss go up, or down?
-Pause the video if you need, and decide.
-[pause 3]
-Let's see.
+## miss: One miss
+We'll start with just one student.
+This student studied for 8 hours, and really scored 76.
+But this line guessed only 35.
+So the guess missed by 41 points.
+That gap is how wrong the line is, for one student.
 
-## tune: Turning the knobs
-As the line gets steeper, most of the squares shrink, and the loss falls.
-So steeper was better.
-But keep going, and the squares start growing again.
-There's a sweet spot in between.
-Learning means turning the knobs until the loss is as small as it can be.
+## cancel: Why not just add them up?
+There are 12 students, so there are 12 misses.
+Why not simply add them all up?
+Here's the problem.
+Say one guess is 10 points too low, and another is 10 points too high.
+Add plus 10 and minus 10, and you get zero.
+Zero sounds perfect, but both guesses were wrong.
+The misses cancelled each other out, and hid the problem.
 
-## landscape: The loss landscape
-Here's a powerful way to picture this.
-Every line is set by just two numbers, w and b.
-So every line is a single point on a map, with w going across and b going up.
-Colour each point by its loss, and you get a landscape.
-Dark means low loss.
-As the point moves on the map, the line moves with it.
+## square: Why we square
+We need to get rid of the minus signs.
+One way is to multiply each miss by itself, which is called squaring.
+Minus 10 times minus 10 is plus 100, so nothing can cancel any more.
+And you can really see it as a square, with the miss as its side.
+There's a second reason to like squares.
+A miss of 1 gives an area of 1.
+A miss of 2 gives an area of 4.
+And a miss of 3 gives an area of 9.
+So one big mistake costs much more than a few small ones.
+That is often what we want, because big mistakes hurt the most.
 
-## minimum: The lowest point
-The best line sits at the very bottom of the valley.
-Finding that lowest point is what training a model means.
-In symbols, we choose w and b to make the loss as small as possible.
+## loss: One number for wrong
+Now we draw a square for every student.
+Then we take the average size of all the squares.
+Why the average, and not the total?
+Because a bigger class would have a bigger total, even with equally good guesses.
+The average keeps the comparison fair.
+This number is called the loss.
+Its full name is mean squared error, and now you know what each word means.
+The error is the miss, squared makes it a square, and mean is another word for average.
 
-## search: Why search is hard
-So how do we find the bottom?
-The simplest way is to try everything.
-Lay a grid over the map, test every point, and keep the best one.
-With 2 knobs, that's 625 lines, which is easy.
-But real models have millions of knobs.
-Trying every combination would take longer than the age of the universe.
-So instead, we'll feel the slope of the landscape, and walk downhill.
-That idea gets its own module later.
+## checkpoint: Quick recap
+Let's stop for a moment and collect what we have.
+The data is our examples.
+The model is our rule for guessing, with knobs we can turn.
+And the loss is one number that says how wrong the model is.
 
-## recap: Recap
-So here's the whole recipe.
-A model: a guess with knobs.
-A loss: one number for how wrong it is.
-And a search: turn the knobs to make the loss small.
-The same recipe runs everything, from this straight line to the largest language models.
-Only the model gets bigger.
+## predict: Will it go up or down?
+Now let's use them together.
+Right now the line is too flat, and the loss is 1250.
+What happens to the loss if we make the line steeper?
+Take a moment and decide, up or down.
+[pause 4]
+Let's turn the knob and find out.
+
+## tune: This is learning
+The squares shrink, and the loss drops.
+So the line is getting better.
+But if we keep turning, the squares grow again, because now the line is too steep.
+Somewhere in between is a sweet spot.
+Now we adjust both knobs, and the loss falls to about 24.
+We can't get it to zero, because real students never sit on a perfect line.
+And that's it, this is what learning means for a machine.
+It turns the knobs until the loss is as small as possible.
+There's no magic in it, and no understanding, only smaller and smaller mistakes.
+
+## map: A map of every line
+But how does the computer know which way to turn the knobs?
+To see that, we need one more picture.
+We'll put one knob along the bottom, and the other knob up the side.
+Now every point on this map is one setting of the knobs, so every point is one line.
+Move the point, and the line changes with it.
+Next, let's colour each point by its loss.
+Bright means very wrong, and dark means nearly right.
+It looks like a valley, and the best line is at the very bottom.
+
+## search: Why not try everything?
+So how do we find the bottom of the valley?
+The obvious way is to try every point, and keep the best one.
+With 25 settings for each knob, that's 625 lines, which is easy for a computer.
+So why don't we always do that?
+Because every extra knob multiplies the work by 25.
+With 10 knobs, it already takes a fast computer a whole day.
+With 20 knobs, it would take longer than the age of the universe.
+And modern AI has billions of knobs.
+
+## downhill: Walking downhill
+So we need a smarter way.
+Imagine you're standing on a hill in thick fog, and you want to reach the bottom.
+You can't see the valley, but you can feel which way the ground slopes.
+So you take a small step downhill.
+Then you feel the ground again, and take another step.
+Step by step, you reach the bottom, without ever seeing the whole map.
+This is called gradient descent, and it's how almost all modern AI is trained.
+We'll take it apart properly in a later module.
+
+## careful: Why you still have to think
+One warning before we finish.
+Suppose somebody studies for 20 hours.
+Our line predicts a score of 160, on an exam that stops at 100.
+The computer doesn't notice that this is silly.
+It only knows the 12 examples we gave it.
+So a low loss does not mean the model is right about everything.
+
+## role: Your job when AI writes the code
+And that brings us to your part in this.
+Today, an AI can write all of this code for you in seconds.
+But it can't decide what's worth predicting, or whether the examples are fair.
+And somebody has to notice when the answer is 160 out of 100.
+That's why you're learning how it works, and not how to type it.
+
+## recap: The whole idea
+So here is the whole idea in one picture.
+We start with examples.
+We choose a model, which is a rule with knobs.
+We measure the loss, which says how wrong it is.
+And we turn the knobs to make the loss smaller, again and again.
+This straight line has 2 knobs, and a chatbot has billions, but the recipe is the same.
 
 ## outro: Your turn
-Now it's your turn.
-Open the playground, and fit the line with your own hands.
+Now it's your turn to be the computer.
+Scroll down, grab the line, and make those squares as small as you can.

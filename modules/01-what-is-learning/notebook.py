@@ -1,17 +1,16 @@
 import marimo
 
 __generated_with = "0.26.1"
-app = marimo.App(width="medium", app_title="01 · What is learning? (Build)")
+app = marimo.App(width="medium", app_title="01 · Build with AI: the lab")
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _():
     import sys
 
     import marimo as mo
     import matplotlib.pyplot as plt
     import numpy as np
-    from matplotlib.patches import Rectangle
 
     # make the playground's shared helpers importable (lib/)
     _root = mo.notebook_dir().parents[1]
@@ -20,387 +19,229 @@ def _():
     from lib import COLORS
 
     plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False})
-    return COLORS, Rectangle, mo, np, plt
+    return COLORS, mo, np, plt
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 01 · What is learning? — **Build**
+    # Build with AI: the lab
 
-    In the hub you fitted a line by dragging it. Now you'll write the machinery yourself, in about 20 lines of NumPy.
+    **You don't need to type any code here.** The program is already written. Your job is the part AI can't do for you:
 
-    **How this notebook works:** it's *reactive*. Change a cell or move a slider and every cell that depends on it reruns.
-    Cells marked ✏️ are yours to fill in. Until your version passes its check, the notebook quietly uses a reference
-    solution so the rest still runs. Try first, then peek at the solution if you're stuck.
+    1. **Read** it, and follow what it does
+    2. **Check** it, using cases where you already know the answer
+    3. **Catch** a version that is quietly wrong
+    4. **Judge** if the result can be trusted
 
-    1. ✏️ `predict` and `mse`
-    2. Fit by hand with sliders
-    3. ✏️ Grid search and the loss landscape
-    4. The library way (scikit-learn)
-    5. Real data: diabetes vs body-mass index
-    6. **Break it**: noise, tiny datasets, outliers
+    Move any slider and everything below it updates by itself.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 1 · Read the program
+
+    First, the examples: 12 students. The first list is hours studied, the second is their exam scores, in the same order.
     """)
     return
 
 
 @app.cell
 def _(np):
-    # The same 12 students as in the hub: hours studied → exam score
-    x = np.array([1, 1.5, 2, 3, 3.5, 4, 5, 5.5, 6, 7, 8, 9])
-    y = np.array([32.5, 45.8, 41.0, 54.5, 45.8, 59.0, 59.5, 73.8, 64.0, 77.5, 76.0, 92.5])
-    return x, y
-
-
-@app.cell(hide_code=True)
-def _(COLORS, plt, x, y):
-    _fig, _ax = plt.subplots(figsize=(6, 3.6))
-    _ax.scatter(x, y, color=COLORS["data"], zorder=3)
-    _ax.set(xlabel="hours studied", ylabel="exam score", xlim=(0, 10), ylim=(0, 100), title="The data")
-    _ax.grid(alpha=0.25)
-    _fig
-    return
+    hours = np.array([1, 1.5, 2, 3, 3.5, 4, 5, 5.5, 6, 7, 8, 9])
+    scores = np.array([32.5, 45.8, 41.0, 54.5, 45.8, 59.0, 59.5, 73.8, 64.0, 77.5, 76.0, 92.5])
+    return hours, scores
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1 · ✏️ Predict and measure
-
-    The model: $\hat y = w\,x + b$. The loss: $L(w,b) = \frac{1}{n}\sum_i (y_i - \hat y_i)^2$.
-
-    Write both below. NumPy works on whole arrays at once, so `w * x + b` computes all 12 predictions in one go:
-    no loops needed.
+    Next, two small tools. The lines starting with `#` are notes for people; the computer ignores them.
     """)
     return
 
 
 @app.cell
 def _(np):
-    # ✏️ YOUR TURN: replace the `return None` lines
+    # The model: a rule for guessing.
+    def guess_score(hours, start, steepness):
+        return start + steepness * hours
 
-
-    def predict(x, w, b):
-        """Predicted scores for hours x, with slope w and intercept b."""
-        return None
-
-
-    def mse(x, y, w, b):
-        """Mean squared error of the line (w, b) on data (x, y). Hint: np.mean."""
-        return None
-    return mse, predict
-
-
-@app.cell(hide_code=True)
-def _(mo, mse, np, predict, x, y):
-    def ref_predict(x, w, b):
-        return w * x + b
-
-
-    def ref_mse(x, y, w, b):
-        return float(np.mean((y - ref_predict(x, w, b)) ** 2))
-
-
-    try:
-        ok_predict = bool(np.allclose(predict(x, 2.0, 1.0), ref_predict(x, 2.0, 1.0)))
-    except Exception:
-        ok_predict = False
-    try:
-        ok_mse = bool(np.isclose(mse(x, y, 6.5, 30.0), ref_mse(x, y, 6.5, 30.0)))
-    except Exception:
-        ok_mse = False
-
-    use_predict = predict if ok_predict else ref_predict
-    use_mse = mse if ok_mse else ref_mse
-
-    def _status(name, ok):
-        return mo.callout(
-            mo.md(f"`{name}` ✅ works. The notebook is now using **your** version." if ok
-                  else f"`{name}` not done yet. Using the reference solution for now."),
-            kind="success" if ok else "warn",
-        )
-
-    mo.hstack([_status("predict", ok_predict), _status("mse", ok_mse)], widths="equal")
-    return ref_mse, ref_predict, use_mse, use_predict
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.accordion({"💡 Solution (try first!)": mo.md("""
-    ```python
-    def predict(x, w, b):
-        return w * x + b
-
-    def mse(x, y, w, b):
-        return np.mean((y - predict(x, w, b)) ** 2)
-    ```
-    """)})
-    return
+    # The loss: how wrong the rule is. Square each miss, then take the average ("mean").
+    def how_wrong(hours, scores, start, steepness):
+        miss = scores - guess_score(hours, start, steepness)
+        return np.mean(miss * miss)
+    return guess_score, how_wrong
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 2 · Fit by hand
-
-    Same game as the hub, now running on *your* functions. Get the loss as low as you can.
+    And the search. It tries many lines and remembers the best one so far.
     """)
     return
 
 
 @app.cell
-def _(mo):
-    w_slider = mo.ui.slider(-2, 14, step=0.1, value=2.5, label="slope w", show_value=True)
-    b_slider = mo.ui.slider(-10, 70, step=0.5, value=15, label="intercept b", show_value=True)
-    mo.hstack([w_slider, b_slider], justify="start", gap=2)
-    return b_slider, w_slider
+def _(how_wrong, np):
+    def find_best_line(hours, scores, starts, steepnesses):
+        best_loss = float("inf")                         # begin with "infinitely wrong"
+        for start in starts:                             # try every starting point...
+            for steepness in steepnesses:                # ...with every steepness
+                loss = how_wrong(hours, scores, start, steepness)
+                if loss < best_loss:                     # less wrong than the best so far?
+                    best_loss = loss                     # then remember this line
+                    best_start, best_steepness = start, steepness
+        return best_start, best_steepness, best_loss
+
+    many_starts = np.linspace(-10, 70, 161)              # 161 values from -10 to 70
+    many_steepnesses = np.linspace(-2, 14, 161)          # 161 values from -2 to 14
+    return find_best_line, many_starts, many_steepnesses
 
 
 @app.cell(hide_code=True)
-def _(COLORS, Rectangle, b_slider, plt, use_mse, use_predict, w_slider, x, y):
-    _w, _b = w_slider.value, b_slider.value
-    _yhat = use_predict(x, _w, _b)
-    _fig, _ax = plt.subplots(figsize=(6.4, 4))
+def _(COLORS, find_best_line, guess_score, hours, many_starts, many_steepnesses, mo, plt, scores):
+    best_start, best_steepness, best_loss = find_best_line(hours, scores, many_starts, many_steepnesses)
+    _fig, _ax = plt.subplots(figsize=(6.2, 3.8))
+    _ax.vlines(hours, scores, guess_score(hours, best_start, best_steepness), color=COLORS["error"], lw=2)
+    _ax.plot([0, 10], [best_start, best_start + 10 * best_steepness], color=COLORS["best"], lw=2.5)
+    _ax.scatter(hours, scores, color=COLORS["data"], zorder=3)
     _ax.set(xlim=(0, 10), ylim=(0, 100), xlabel="hours studied", ylabel="exam score")
-    # squares need equal *screen* sides: convert a y-length into x-units
-    _pos = _ax.get_position()
-    _xy = (10 / 100) * (_fig.get_figheight() * _pos.height) / (_fig.get_figwidth() * _pos.width)
-    for _xi, _yi, _hi in zip(x, y, _yhat):
-        _s = abs(_yi - _hi)
-        _ax.add_patch(Rectangle((_xi, min(_yi, _hi)), _s * _xy, _s, color=COLORS["error"], alpha=0.15))
-        _ax.plot([_xi, _xi], [_yi, _hi], color=COLORS["error"], lw=1.5)
-    _xs = [0, 10]
-    _ax.plot(_xs, [_w * 0 + _b, _w * 10 + _b], color=COLORS["model"], lw=2.5)
-    _ax.scatter(x, y, color=COLORS["data"], zorder=3)
-    _ax.set_title(f"MSE = {use_mse(x, y, _w, _b):.1f}", color=COLORS["error"], fontweight="bold")
     _ax.grid(alpha=0.25)
-    _fig
-    return
+    mo.vstack([
+        mo.md(f"""**Result after trying {len(many_starts) * len(many_steepnesses):,} lines:** start at **{best_start:.1f}** points,
+        add **{best_steepness:.1f}** points per hour. Loss: **{best_loss:.1f}**."""),
+        _fig,
+    ])
+    return best_loss, best_start, best_steepness
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3 · ✏️ Grid search: let the computer try everything
+    ## 2 · Check it
 
-    Try every combination of a list of slopes `ws` and intercepts `bs`, record each loss in a 2D array,
-    and return the best. `losses[i, j]` should hold the loss for `bs[i]` and `ws[j]`
-    (rows = intercepts, columns = slopes, so it plots naturally as a picture).
+    It ran without an error. **That doesn't mean it's right.** So let's give it questions where we already know the answer.
+
+    | Test | What we know must be true |
+    |---|---|
+    | **Perfect students** | We invent students who sit exactly on the line "start 20, plus 5 per hour". The program must find 20 and 5, with a loss of 0. |
+    | **One too low, one too high** | Two guesses, each off by 10. The loss must be (100 + 100) ÷ 2 = 100. |
     """)
     return
 
 
-@app.cell
-def _(np, use_mse):
-    # ✏️ YOUR TURN
-
-
-    def grid_search(x, y, ws, bs):
-        """Return (best_w, best_b, best_loss, losses)."""
-        losses = np.zeros((len(bs), len(ws)))
-        # 1. two nested loops over bs (i) and ws (j), filling losses[i, j] with use_mse(...)
-        # 2. find the position of the smallest loss:
-        #    i, j = np.unravel_index(np.argmin(losses), losses.shape)
-        # 3. return ws[j], bs[i], losses[i, j], losses
-        return None
-    return (grid_search,)
-
-
 @app.cell(hide_code=True)
-def _(grid_search, mo, np, ref_mse, x, y):
-    import time
+def _(find_best_line, hours, how_wrong, many_starts, many_steepnesses, mo, np):
+    _s, _k, _l = find_best_line(hours, 20 + 5 * hours, many_starts, many_steepnesses)
+    _two = how_wrong(np.array([1.0, 1.0]), np.array([60.0, 40.0]), 50, 0)
+    ok_perfect = bool(abs(_s - 20) < 0.01 and abs(_k - 5) < 0.01 and _l < 1e-6)
+    ok_two = bool(abs(_two - 100) < 1e-6)
 
-
-    def ref_grid_search(x, y, ws, bs):
-        losses = np.array([[ref_mse(x, y, w, b) for w in ws] for b in bs])
-        i, j = np.unravel_index(np.argmin(losses), losses.shape)
-        return ws[j], bs[i], losses[i, j], losses
-
-
-    ws = np.linspace(-2, 14, 161)
-    bs = np.linspace(-10, 70, 161)
-    try:
-        _t = time.perf_counter()
-        _mine = grid_search(x, y, ws, bs)
-        _secs = time.perf_counter() - _t
-        _ref = ref_grid_search(x, y, ws, bs)
-        ok_grid = bool(np.allclose(_mine[3], _ref[3]) and np.isclose(_mine[2], _ref[2]))
-    except Exception:
-        ok_grid = False
-    use_grid_search = grid_search if ok_grid else ref_grid_search
-    gw, gb, gloss, glosses = use_grid_search(x, y, ws, bs)
+    def _row(name, ok, text):
+        return mo.callout(mo.md(f"{'✅' if ok else '❌'} **{name}.** {text}"), kind="success" if ok else "danger")
 
     mo.vstack([
-        mo.callout(
-            mo.md(f"`grid_search` ✅ works: tested {len(ws) * len(bs):,} lines in {_secs:.2f} s." if ok_grid
-                  else "`grid_search` not done yet. Using the reference solution for now."),
-            kind="success" if ok_grid else "warn",
-        ),
-        mo.md(f"**Best line found:** w = {gw:.2f}, b = {gb:.2f}, loss = {gloss:.2f}"),
+        _row("Perfect students", ok_perfect, f"It found start {_s:.1f} and {_k:.1f} per hour, with a loss of {_l:.1f}."),
+        _row("One too low, one too high", ok_two, f"It said {_two:.0f}."),
     ])
-    return bs, gb, gloss, glosses, gw, use_grid_search, ws
-
-
-@app.cell(hide_code=True)
-def _(COLORS, b_slider, bs, gb, glosses, gw, np, plt, w_slider, ws):
-    _fig, _ax = plt.subplots(figsize=(6, 4.4))
-    _im = _ax.imshow(np.log(glosses), origin="lower", aspect="auto", cmap="viridis",
-                     extent=[ws[0], ws[-1], bs[0], bs[-1]])
-    _ax.contour(ws, bs, np.log(glosses), levels=14, colors="white", linewidths=0.5, alpha=0.4)
-    _ax.scatter([gw], [gb], s=160, facecolors="none", edgecolors=COLORS["best"], linewidths=2.5, label="grid search best")
-    _ax.scatter([w_slider.value], [b_slider.value], s=90, color=COLORS["param"], edgecolors="white", linewidths=2, label="your sliders")
-    _ax.set(xlabel="w (slope)", ylabel="b (intercept)", title="The loss landscape: log(MSE), dark = low")
-    _ax.legend(loc="upper right", fontsize=8)
-    _fig.colorbar(_im, ax=_ax, label="log(MSE)")
-    _fig
-    return
+    return ok_perfect, ok_two
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Move the sliders in section 2: the purple dot moves on this map. **Every line is a point here.**
+    ## 3 · Catch the bad version
 
-    Notice the valley is a long, tilted ellipse, not a round bowl: making the slope bigger can be partly undone
-    by making the intercept smaller. That shape will matter a lot when we slide downhill in Module 05.
+    Imagine an AI gave you three versions of the loss. All of them run with no error. Pick one and see which line it thinks is best.
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.accordion({"💡 Solution (try first!)": mo.md("""
-    ```python
-    def grid_search(x, y, ws, bs):
-        losses = np.zeros((len(bs), len(ws)))
-        for i, b in enumerate(bs):
-            for j, w in enumerate(ws):
-                losses[i, j] = use_mse(x, y, w, b)
-        i, j = np.unravel_index(np.argmin(losses), losses.shape)
-        return ws[j], bs[i], losses[i, j], losses
-    ```
-    """)})
-    return
+    version = mo.ui.radio(
+        options={"Version A": "average_miss", "Version B": "average_square", "Version C": "biggest_square"},
+        value="Version A", label="Which version?", inline=True)
+    version
+    return (version,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 4 · The library way
-
-    Real projects use a library. scikit-learn's `LinearRegression` doesn't search at all: it solves for the best line
-    *exactly* with a formula (you'll derive it in Module 06). Same answer, no grid.
-    """)
-    return
-
-
-@app.cell
-def _(b_slider, gb, gloss, gw, mo, use_mse, w_slider, x, y):
-    from sklearn.linear_model import LinearRegression
-
-    model = LinearRegression().fit(x.reshape(-1, 1), y)  # sklearn wants a 2D table of features
-    sk_w, sk_b = model.coef_[0], model.intercept_
-
-    mo.md(f"""
-    | method | w | b | MSE |
-    |---|---|---|---|
-    | your sliders | {w_slider.value:.2f} | {b_slider.value:.2f} | {use_mse(x, y, w_slider.value, b_slider.value):.2f} |
-    | your grid search | {gw:.2f} | {gb:.2f} | {gloss:.2f} |
-    | scikit-learn (exact) | {sk_w:.3f} | {sk_b:.3f} | {use_mse(x, y, sk_w, sk_b):.3f} |
-    """)
-    return (LinearRegression,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 5 · Real data: diabetes progression vs body-mass index
-
-    442 real patients (bundled with scikit-learn, no download). Feature: body-mass index, already rescaled
-    to small numbers centred on 0. Target: a measure of how much the disease progressed one year later.
-    We fit it with **your** grid search.
-    """)
-    return
-
-
-@app.cell
-def _(COLORS, np, plt, use_grid_search):
-    from sklearn.datasets import load_diabetes
-
-    diabetes = load_diabetes()
-    bmi = diabetes.data[:, 2]  # column 2 is BMI
-    progression = diabetes.target
-
-    dw, db, dloss, _ = use_grid_search(bmi, progression, np.linspace(0, 2000, 201), np.linspace(100, 200, 101))
-
-    _fig, _ax = plt.subplots(figsize=(6.4, 4))
-    _ax.scatter(bmi, progression, s=12, alpha=0.5, color=COLORS["data"])
-    _xs = np.array([bmi.min(), bmi.max()])
-    _ax.plot(_xs, dw * _xs + db, color=COLORS["model"], lw=2.5)
-    _ax.set(xlabel="body-mass index (rescaled)", ylabel="disease progression",
-            title=f"w = {dw:.0f}, b = {db:.0f}   MSE = {dloss:,.0f}   typical miss ≈ {np.sqrt(dloss):.0f}")
+def _(COLORS, hours, many_starts, many_steepnesses, mo, np, plt, scores, version):
+    _code = {"average_miss": "abs(np.mean(miss))", "average_square": "np.mean(miss * miss)", "biggest_square": "np.max(miss * miss)"}
+    _S, _K = np.meshgrid(many_starts, many_steepnesses, indexing="ij")
+    _miss = scores - (_S[..., None] + _K[..., None] * hours)
+    _loss = {"average_miss": np.abs(_miss.mean(-1)), "average_square": (_miss**2).mean(-1), "biggest_square": (_miss**2).max(-1)}[version.value]
+    _i, _j = np.unravel_index(np.argmin(np.round(_loss, 9)), _loss.shape)
+    _s, _k = many_starts[_i], many_steepnesses[_j]
+    _fig, _ax = plt.subplots(figsize=(6.2, 3.6))
+    _ax.plot([0, 10], [_s, _s + 10 * _k], color=COLORS["model"], lw=2.5)
+    _ax.scatter(hours, scores, color=COLORS["data"], zorder=3)
+    _ax.set(xlim=(0, 10), ylim=(0, 100), xlabel="hours studied", ylabel="exam score")
     _ax.grid(alpha=0.25)
-    _fig
+    mo.vstack([mo.md(f"`loss = {_code[version.value]}` &nbsp; picked: start **{_s:.1f}**, **{_k:.1f}** per hour. It reports a loss of **{_loss[_i, _j]:.1f}**."), _fig])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.accordion({
+        "Decide first, then open this": mo.md(r"""
+    - **Version A is broken.** It forgot to square, so misses above and below cancel out. It proudly reports almost 0 for a line that is
+      obviously wrong. Nothing crashed, and nothing warned you.
+    - **Version B is the one we want.**
+    - **Version C isn't a mistake, it's a different choice.** It only cares about the single worst miss. The line looks fine here, but one
+      unusual student would control everything. Ask yourself: is that what I want? AI can't answer that for you.
+    """)
+    })
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **Think about it** (you'll be asked in the teach-back):
+    ## 4 · Can you trust it?
 
-    - The "typical miss" is the square root of the MSE (called **RMSE**): back in the original units. Is that good or bad, given progression ranges from about 25 to 346?
-    - The line clearly captures *something*: higher BMI, more progression. What is it missing? The dataset has 9 other features (age, blood pressure, ...). Using many features at once is Module 06.
+    We made up a "true" rule: start at 30, add 6.5 points per hour. Then we invented **30 different classes** that follow it, with some luck
+    mixed in, and let each class learn its own line. If learning were perfect, all the blue lines would sit on the black one.
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    ## 6 · Break it
-
-    Below, we invent the "true" rule (score = 30 + 6.5 × hours), generate **30 different classes** of students from it,
-    add noise, and fit a line to each class. Each faint line is what one class would have learned.
-    If learning were perfect, all 30 lines would sit on the black true line.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    n_slider = mo.ui.slider(2, 100, value=12, label="students per class", show_value=True)
-    noise_slider = mo.ui.slider(0, 30, value=6, label="noise (how random scores are)", show_value=True)
-    outlier_box = mo.ui.checkbox(label="every class has one ill student (9 h, score 10)")
-    resample = mo.ui.button(label="🎲 new random classes", value=0, on_click=lambda v: v + 1)
-    mo.vstack([mo.hstack([n_slider, noise_slider], justify="start", gap=2), mo.hstack([outlier_box, resample], justify="start", gap=2)])
-    return n_slider, noise_slider, outlier_box, resample
+    n_slider = mo.ui.slider(2, 100, value=12, label="students in each class", show_value=True)
+    luck_slider = mo.ui.slider(0, 30, value=6, label="how much luck matters", show_value=True)
+    ill_box = mo.ui.checkbox(label="every class has one student who was ill (9 hours, score 10)")
+    mo.vstack([mo.hstack([n_slider, luck_slider], justify="start", gap=2), ill_box])
+    return ill_box, luck_slider, n_slider
 
 
 @app.cell(hide_code=True)
-def _(COLORS, mo, n_slider, noise_slider, np, outlier_box, plt, resample):
-    _rng = np.random.default_rng(resample.value)
-    _fig, _ax = plt.subplots(figsize=(6.4, 4))
-    _slopes = []
-    for _k in range(30):
+def _(COLORS, ill_box, luck_slider, mo, n_slider, np, plt):
+    _rng = np.random.default_rng(0)
+    _fig, _ax = plt.subplots(figsize=(6.2, 3.8))
+    for _ in range(30):
         _x = _rng.uniform(0.5, 9.5, n_slider.value)
-        _y = 30 + 6.5 * _x + _rng.normal(0, noise_slider.value, n_slider.value)
-        if outlier_box.value:
+        _y = 30 + 6.5 * _x + _rng.normal(0, luck_slider.value, n_slider.value)
+        if ill_box.value:
             _x, _y = np.append(_x, 9), np.append(_y, 10)
-        _w, _b = np.polyfit(_x, _y, 1)  # least-squares line, same as LinearRegression
-        _slopes.append(_w)
-        _ax.plot([0, 10], [_b, 10 * _w + _b], color=COLORS["model"], alpha=0.18, lw=1.5)
-    _ax.plot([0, 10], [30, 95], color="black", lw=2.5, label="true rule")
-    _ax.set(xlim=(0, 10), ylim=(-20, 140), xlabel="hours studied", ylabel="exam score",
-            title=f"30 fitted lines · slope = {np.mean(_slopes):.2f} ± {np.std(_slopes):.2f}  (truth: 6.5)")
+        _k, _s = np.polyfit(_x, _y, 1)  # a ready-made way to find the same best line
+        _ax.plot([0, 10], [_s, _s + 10 * _k], color=COLORS["model"], alpha=0.25, lw=1.5)
+    _ax.plot([0, 10], [30, 95], color="black", lw=2.5, label="the true rule")
+    _ax.set(xlim=(0, 10), ylim=(-20, 140), xlabel="hours studied", ylabel="exam score")
     _ax.legend(loc="upper left")
     _ax.grid(alpha=0.25)
     mo.vstack([_fig, mo.md("""
-    **Experiments:**
-    1. Set students to **2**. Every line fits its 2 points perfectly (loss 0), yet they point everywhere. *Zero loss ≠ good model.*
-    2. Set students to **100**. The lines bundle tightly around the truth. More data → more trustworthy.
-    3. Tick the **ill student** box with 12 students. The lines aren't just spread out: they're all tilted the *same wrong way*.
-       That's **bias**, and no amount of resampling averages it away. (Bias vs variance is Module 08.)
+    **Try these three:**
+
+    1. **2 students per class.** Every line is perfect for its own 2 students, yet they point everywhere. A loss of zero can mean nothing.
+    2. **100 students per class.** The lines hug the true rule. More examples, more trust.
+    3. **12 students, and tick the ill student.** Now all the lines lean the *same wrong way*. Bad examples teach bad lessons, every time.
     """)])
     return
 
@@ -408,9 +249,17 @@ def _(COLORS, mo, n_slider, noise_slider, np, outlier_box, plt, resample):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Done?
+    ## 5 · Change it by asking
 
-    Go back to the hub page, click **I finished the notebook**, then do the Check and the teach-back.
+    Want something different? Don't edit the code. Paste one of these into your chat with Claude and watch this page update:
+
+    - *"In the Module 01 lab, add a slider for hours studied that shows the predicted score, and warn me if it's above 100."*
+    - *"In the Module 01 lab, let me type in my own list of hours and scores."*
+    - *"Explain the `find_best_line` part again, as if I've never seen code."*
+
+    Then do what you did above: **how will you check that Claude got it right?**
+
+    When you're done, go back to the hub page for step 6, **Break**.
     """)
     return
 

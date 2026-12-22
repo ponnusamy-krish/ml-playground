@@ -27,7 +27,10 @@ for a sturdier reason than learning styles.
 | Redundancy | Don't put the narration on screen as text too | weaker (d ≈ 0.10) |
 
 **3. Video length matters.** Guo, Kim & Rubin (2014), 6.9 million edX viewing sessions: engagement
-drops sharply after about 6 minutes. Keep each video under 6 minutes.
+drops sharply after about 6 minutes. That is an
+argument for short videos. We chose **about 10 minutes** anyway, because a beginner needs room for the
+"why" and for worked numbers. To make up for it, every video is cut into chapters of 15 to 45 seconds
+that can be watched separately, with two "pause and guess" moments and a recap halfway.
 
 **4. Doing beats watching.** Watching feels like learning; recall and use build it. The strongest
 effects in learning science come from **retrieval practice** (quizzing yourself), **spacing**
@@ -36,16 +39,18 @@ and **worked examples** that fade into solving alone. Videos introduce; the play
 
 ## Rules for modules
 
-Order: **Predict → Watch → See (play) → Derive → Build → Break → Check → Card.**
+Order: **Predict → Watch → See (play) → Maths → Build with AI → Break → Check → Card.**
 
 - Guess first (generation), then watch, then *play with the same picture* in the hub.
 - Every symbol is introduced pointing at something already on screen.
-- Notebooks: worked example first, then fill-in-the-blank, then from scratch (fading).
+- **Why before how**, everyday example before number, number before symbol. No undefined words.
+- Notebooks: no hand-coding. Read finished code explained line by line, test it, then find planted
+  mistakes on your own (a worked example that fades into independent checking).
 - Quiz + teach-back after every module; spaced review every 3 modules.
 
 ## Rules for videos
 
-1. **Under 6 minutes**, built from 20–40 second segments, one idea per segment.
+1. **About 10 minutes**, built from 15–45 second chapters, one idea per chapter, each opening with why we need it.
 2. **Narration carries the words; the screen carries the picture.** On-screen text only for labels,
    numbers and equations. Captions exist but are off by default.
 3. **Sync to the sentence.** Each animation starts when the narration reaches it
@@ -57,7 +62,7 @@ Order: **Predict → Watch → See (play) → Derive → Build → Break → Che
 6. **Concrete before abstract:** a real example with numbers first, the symbol second.
 7. **Name the parts first** (pre-training): data, model, knobs, before "training".
 8. **No music, no decoration.** Calm, neutral voice at a relaxed pace, talking to "you".
-9. **At least one "pause and predict" moment** per video, with a visible countdown.
+9. **At least two "pause and predict" moments** per video, with a visible countdown, and one recap in the middle.
 10. **End with the 3-line recap and a pointer to the hands-on part.**
 
 ## Sources

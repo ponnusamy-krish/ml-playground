@@ -19,6 +19,7 @@ so you can preview the animation before voicing it.
 
 import inspect
 import json
+import os
 import re
 from contextlib import contextmanager
 from pathlib import Path
@@ -75,6 +76,28 @@ def _estimate(script_path: Path):
 
 
 class NarratedScene(Scene):
+    # Optional: groups of method names, in order. Lets build.py render the groups at the same time.
+    PARTS = None
+
+    def prepare(self):
+        """Set up shared objects (no animation). Runs before any part."""
+
+    def construct(self):
+        """Run every part, or only VIDEO_PART: earlier parts are fast-forwarded to reach the right state."""
+        self.prepare()
+        only = os.environ.get("VIDEO_PART")
+        for i, group in enumerate(self.PARTS):
+            active = only is None or int(only) == i
+            if only is not None:
+                if i > int(only):
+                    break
+                self.next_section(skip_animations=not active)
+                if active:
+                    self.t0, self.timeline = self.now, []
+            self.active = active
+            for name in group:
+                getattr(self, name)()
+
     def setup(self):
         self.video_dir = Path(inspect.getfile(type(self))).resolve().parent
         self.build_dir = self.video_dir / "build"
@@ -86,6 +109,8 @@ class NarratedScene(Scene):
             self.narration = _estimate(self.video_dir / "script.md")
             self.estimated = True
         self.timeline = []
+        self.t0 = 0.0        # clock time at which this render's first frame happens
+        self.active = True   # False while fast-forwarding
         self._seg = None
 
     # ---- timing ---------------------------------------------------------------
@@ -97,11 +122,12 @@ class NarratedScene(Scene):
     def segment(self, seg_id):
         info = self.narration[seg_id]
         start = self.now
-        self.timeline.append({"id": seg_id, "start": round(start, 3)})
+        self.timeline.append({"id": seg_id, "start": round(start - self.t0, 3)})
         spoken = [s for s in info["sentences"] if not s.get("pause")]
         pauses = [s for s in info["sentences"] if s.get("pause")]
         self._seg = {"id": seg_id, "start": start, "info": info, "spoken": spoken, "pauses": pauses}
         yield
+        self._check_late("segment end", start + info["duration"] + SEGMENT_GAP)
         self.wait_until(start + info["duration"] + SEGMENT_GAP)
         self._seg = None
 
@@ -109,9 +135,15 @@ class NarratedScene(Scene):
         if t - self.now > 1 / config.frame_rate:
             self.wait(t - self.now)
 
+    def _check_late(self, what, t):
+        """Report when the picture has fallen behind the voice (animations too long)."""
+        if self.active and self.now - t > 0.25:
+            print(f"LATE {self.now - t:.1f}s: [{self._seg['id']}] {what}", flush=True)
+
     def until(self, k, offset=0.0):
         """Wait until spoken sentence k (0-based) of the current segment starts."""
         s = self._seg["spoken"][k]
+        self._check_late(f"sentence {k}", self._seg["start"] + s["start"] + offset)
         self.wait_until(self._seg["start"] + s["start"] + offset)
 
     def until_pause(self, j=0):
@@ -140,8 +172,10 @@ class NarratedScene(Scene):
 
     def tear_down(self):
         self.build_dir.mkdir(parents=True, exist_ok=True)
-        (self.build_dir / "timeline.json").write_text(
-            json.dumps({"timeline": self.timeline, "end": round(self.now, 3), "estimated": self.estimated}, indent=1),
+        part = os.environ.get("VIDEO_PART")
+        name = "timeline.json" if part is None else f"timeline.{part}.json"
+        (self.build_dir / name).write_text(
+            json.dumps({"timeline": self.timeline, "end": round(self.now - self.t0, 3), "estimated": self.estimated}, indent=1),
             encoding="utf-8",
         )
         super().tear_down()

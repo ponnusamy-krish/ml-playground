@@ -16,36 +16,41 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Module 01 · Stage 1 Foundations</div>
-      <h1>What is learning?</h1>
-      <p class="lede">A model is a guess with knobs. Learning is turning the knobs until the guess stops being wrong.
-        Everything from a straight line to GPT follows this recipe. Here you'll do it by hand first.</p>
-      <ul class="goals">
-        <li>Model &amp; parameters</li><li>Prediction &amp; residual</li><li>Loss (MSE)</li>
-        <li>The loss landscape</li><li>Why search gets hard</li>
-      </ul>
+      <div class="eyebrow">Module 01 · Start here</div>
+      <h1>How does a machine learn?</h1>
+      <p class="lede">You see dark clouds, so you take an umbrella. Nobody gave you a formula. You learned it from examples.
+        Machine learning is a computer doing the same thing, and by the end of this page you'll have done it yourself.</p>
+      <div class="facts">
+        <div><strong>What you need</strong>Adding and multiplying. No coding, no other maths.</div>
+        <div><strong>How long</strong>About an hour. Stop anywhere; your place is saved.</div>
+        <div><strong>What you'll be able to do</strong>Explain what “training an AI” means, and catch AI-written code that gets it wrong.</div>
+      </div>
     </section>
 
     <!-- 1 PREDICT -->
     <section class="step" id="predict">
-      <div class="step-head"><span class="step-num">1</span><div><div class="step-kind">Predict</div><h2>Guess before you learn</h2></div></div>
-      <p>12 students: hours studied (across) vs exam score (up). Two of them were ill on exam day.
-        Three people each drew a line to predict scores. We'll judge a line by its <em>mean squared error</em>:
-        for every student, measure the miss, square it, then average. Smaller is better.</p>
+      <div class="step-head"><span class="step-num">1</span><div><div class="step-kind">Predict</div><h2>Make a guess first</h2></div></div>
+      <p>Each dot is one student. Further right means they studied for more hours. Higher up means a better exam score.
+        A new student studied for <strong>6 hours</strong>. What score do you think they got?</p>
       <div class="grid-2">
-        <div class="card"><svg id="predict-plot"></svg></div>
-        <div class="card" id="predict-box"></div>
+        <div class="card"><svg id="guess-plot"></svg></div>
+        <div class="card">
+          <div class="stat"><span class="label">Your guess</span><span class="value" id="guess-val">50</span></div>
+          <input type="range" id="guess" min="0" max="100" step="1" value="50" aria-label="Your guess for the score" style="margin:14px 0">
+          <button class="primary" id="guess-lock">That's my guess</button>
+          <div id="guess-reveal"></div>
+          <p class="hint" id="guess-hint">There's no trick. Go with what looks right.</p>
+        </div>
       </div>
     </section>
 
     <!-- 2 WATCH -->
     <section class="step" id="watch">
-      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">Watch</div><h2>The whole idea in 4 minutes</h2></div></div>
-      <p>Watch it once, start to finish, without taking notes. Then scroll down and play with the exact same pictures yourself.
-        That's where it sticks.</p>
+      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">Watch</div><h2>The whole idea, from nothing</h2></div></div>
+      <p>About 10 minutes. It starts from zero and explains why each piece is there. Need a break? <strong>Quick recap</strong> is a good
+        place to stop halfway, and you can come back to any chapter.</p>
       <div class="card video-card">
-        <video id="lesson-video" controls preload="metadata" playsinline
-               poster="/videos/01-what-is-learning.jpg">
+        <video id="lesson-video" controls preload="metadata" playsinline poster="/videos/01-what-is-learning.jpg">
           <source src="/videos/01-what-is-learning.mp4" type="video/mp4">
           <track kind="captions" src="/videos/01-what-is-learning.vtt" srclang="en" label="English">
         </video>
@@ -56,244 +61,295 @@
         </div>
         <div class="chapters" id="chapters"></div>
       </div>
-      <p class="hint">Captions are off by default: reading and listening at the same time splits your attention. Turn them on if the voice is hard to follow.</p>
     </section>
 
     <!-- 3 SEE -->
     <section class="step" id="see">
-      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">See</div><h2>Fit the line yourself</h2></div></div>
-      <p>New data, no ill students. Drag the two <span style="color:var(--model);font-weight:600">blue handles</span>
-        (or use the sliders). Each <span style="color:var(--error);font-weight:600">orange square</span> is one student's
-        squared error: its side is how far the line misses them. The loss is the average square area.
-        <strong>Your goal: shrink the squares.</strong></p>
-      <div class="grid-2">
+      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">See</div><h2>Now you be the computer</h2></div></div>
+      <p>The blue line is your rule for guessing scores. Each <span class="c-error">orange square</span> shows how wrong
+        the line is about one student. <strong>Small squares mean good guesses.</strong></p>
+
+      <div class="mission" id="m1"><span class="tick"></span><div><strong>Mission 1.</strong> Move one slider, then the other. What does each one do to the line?</div></div>
+      <div class="mission" id="m2"><span class="tick"></span><div><strong>Mission 2.</strong> Make the squares as small as you can. Get the wrongness number under <b id="target-num"></b>. You can also drag the blue handles.</div></div>
+
+      <div class="grid-2" style="margin-top:14px">
         <div class="card">
           <svg id="see-plot"></svg>
           <div class="row" style="margin-top:6px">
-            <label class="toggle"><input type="checkbox" id="tog-sq" checked> squares</label>
-            <label class="toggle"><input type="checkbox" id="tog-res" checked> misses (residuals)</label>
+            <label class="toggle"><input type="checkbox" id="tog-res" checked> show misses</label>
+            <label class="toggle"><input type="checkbox" id="tog-sq" checked> show squares</label>
           </div>
         </div>
         <div>
           <div class="card">
             <div class="stats">
-              <div class="stat readout" id="readout-loss"><span class="label">Your loss (MSE)</span><span class="value" id="mse-val">–</span></div>
+              <div class="stat readout"><span class="label">How wrong (the loss)</span><span class="value" id="mse-val">–</span></div>
               <div class="stat"><span class="label">Your best</span><span class="value" id="mse-best" style="font-size:1.3rem">–</span></div>
             </div>
             <div class="meter"><div id="mse-meter"></div></div>
-            <div class="small muted" style="margin-top:6px" id="target-text"></div>
             <div class="controls">
-              <div class="slider"><span>slope <b data-tex="w" style="color:var(--param)"></b></span><input type="range" id="w" min="-2" max="14" step="0.1"><output id="w-out"></output></div>
-              <div class="slider"><span>intercept <b data-tex="b" style="color:var(--param)"></b></span><input type="range" id="b" min="-10" max="70" step="0.5"><output id="b-out"></output></div>
+              <div class="slider"><span>starting point</span><input type="range" id="b" min="-10" max="70" step="0.5" aria-label="starting point"><output id="b-out"></output></div>
+              <div class="slider"><span>steepness</span><input type="range" id="w" min="-2" max="14" step="0.1" aria-label="steepness"><output id="w-out"></output></div>
             </div>
+            <p class="small muted" style="margin:10px 0 0">In words: a student who studies 0 hours gets <b id="say-b"></b>, and every extra hour adds <b id="say-w"></b>.</p>
           </div>
           <div class="card">
-            <div class="small muted" style="margin-bottom:4px">Your loss over time: your own learning curve</div>
+            <div class="small muted" style="margin-bottom:4px">How wrong you've been, from your first move to now</div>
             <svg id="history" class="plot"></svg>
           </div>
           <div id="see-win"></div>
         </div>
       </div>
 
-      <h3>Two views of the same thing</h3>
-      <p>Every line is decided by two numbers, <span data-tex="w"></span> and <span data-tex="b"></span>. So every line is
-        <em>one point</em> on a map of all possible <span data-tex="(w, b)"></span> pairs. Colour the map by the loss and you get the
-        <strong style="color:var(--param)">loss landscape</strong>: dark is low loss. Click or drag anywhere on the map and watch the line change.</p>
-      <div class="grid-even">
+      <details class="why"><summary>Why do we need a number at all? I can see which line is better.</summary>
+        <p>You can. A computer has no eyes. It needs one number it can compare, so that “better” simply means “smaller”.</p></details>
+      <details class="why"><summary>Why squares? Why not just add up the misses?</summary>
+        <p>Because misses can cancel out. If one guess is 10 too low and another is 10 too high, then +10 and −10 add up to 0.
+          Zero looks perfect, but both guesses were wrong. Multiplying each miss by itself removes the minus sign: both become +100.</p>
+        <p>It also makes one big mistake count more than several small ones, which is often what we want.</p></details>
+      <details class="why"><summary>Why can't I get the number down to zero?</summary>
+        <p>Two students who study the same hours can still get different scores: sleep, luck, a good breakfast. No straight line can pass
+          through every dot. The best possible here is about 24.</p></details>
+
+      <h3>A map of every possible line</h3>
+      <p>Your two sliders make a map: steepness along the bottom, starting point up the side. <strong>Every spot on the map is one line.</strong>
+        Dark means a good line, bright means a bad one.</p>
+      <div class="mission" id="m3"><span class="tick"></span><div><strong>Mission 3.</strong> Click around the map and watch the line on the right change. Then press the button.</div></div>
+      <div class="grid-even" style="margin-top:14px">
         <div class="card"><svg id="landscape"></svg></div>
         <div class="card">
           <svg id="mini-plot"></svg>
           <div class="row" style="margin-top:10px">
-            <button class="primary" id="search-btn">Let the computer search</button>
+            <button class="primary" id="search-btn">Let the computer try 625 lines</button>
             <span class="small muted" id="search-out"></span>
           </div>
         </div>
       </div>
+
       <div class="card" id="knobs-card" style="margin-top:16px">
-        <p style="margin-top:0"><strong>So why not always search like that?</strong> The computer tried 25 values per knob.
-          With 2 knobs that's 25² = 625 lines. Add knobs and see what happens.</p>
-        <div class="slider" style="grid-template-columns:150px 1fr 90px"><span>number of knobs</span><input type="range" id="knobs" min="1" max="40" step="1" value="2"><output id="knobs-out"></output></div>
+        <p style="margin-top:0"><strong>Why not always try everything?</strong> The computer tried 25 settings for each slider.
+          With 2 sliders that's 25 × 25 = 625 lines. Now add more sliders (also called <em>knobs</em>) and watch the waiting time.</p>
+        <div class="slider" style="grid-template-columns:150px 1fr 90px"><span>number of knobs</span><input type="range" id="knobs" min="1" max="40" step="1" value="2" aria-label="number of knobs"><output id="knobs-out"></output></div>
         <div class="stats" style="margin-top:12px">
-          <div class="stat"><span class="label">Lines to test</span><span class="value" id="knobs-lines" style="font-size:1.4rem"></span></div>
-          <div class="stat"><span class="label">Time at 1 billion lines / s</span><span class="value" id="knobs-time" style="font-size:1.4rem"></span></div>
+          <div class="stat"><span class="label">Things to try</span><span class="value" id="knobs-lines" style="font-size:1.4rem"></span></div>
+          <div class="stat"><span class="label">Waiting time (a billion tries a second)</span><span class="value" id="knobs-time" style="font-size:1.4rem"></span></div>
         </div>
-        <p class="small muted" style="margin-bottom:0">A small modern language model has around a billion knobs. Grid search is hopeless.
-          The fix, coming in Modules 03 and 05: at any point on the map, the <em>slope</em> of the landscape tells you which way is downhill.
-          You walk down instead of trying everything.</p>
+        <p class="small muted" style="margin-bottom:0">Modern AI has billions of knobs, so trying everything is hopeless. Instead the computer feels which way is
+          downhill on the map and takes small steps that way, like someone walking down a foggy hill. That's called <em>gradient descent</em>, and it's how
+          almost all modern AI is trained. You'll meet it properly in Modules 03 and 05.</p>
       </div>
     </section>
 
-    <!-- 3 DERIVE -->
+    <!-- 4 MATHS -->
     <section class="step" id="derive">
-      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Derive</div><h2>Now the maths: it's what you just did</h2></div></div>
-      <p class="hint">Hover any coloured-on-hover symbol: the plot on the right highlights what it means.</p>
+      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Maths</div><h2>The same thing with real numbers</h2></div></div>
+      <p>Everything you just did is a small sum. Here it is for only 3 of the students, using the line you made.</p>
+      <div class="card">
+        <div style="overflow-x:auto">
+        <table class="vocab worked">
+          <thead><tr><th>Hours studied</th><th>The line's guess</th><th>Real score</th><th>Miss</th><th>Miss × itself</th></tr></thead>
+          <tbody id="worked"></tbody>
+          <tfoot><tr><td colspan="4">Add the last column and divide by 3 to get the average</td><td id="worked-avg"></td></tr></tfoot>
+        </table>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="easy-line">Use an easy line (start 30, steepness 6)</button>
+          <button id="bad-line">Use a bad line (start 15, steepness 2.5)</button>
+        </div>
+        <p class="small muted" style="margin-bottom:0">Check one row yourself with a calculator. This is the only arithmetic in the whole module.</p>
+      </div>
+
+      <h3>Why write it in symbols?</h3>
+      <p>Writing “the starting point plus the steepness times the hours” gets tiring. Symbols are only shorthand for words you already know.
+        <span class="hint">Move your mouse over a symbol to see it light up in the picture.</span></p>
       <div class="grid-2">
         <div class="math-steps" id="math">
           <div class="math-step">
-            <div class="title">① The model: a guess with two knobs</div>
-            <div class="tex" data-tex-display="\htmlClass{hl-yhat}{\hat y_i} = \htmlClass{hl-w}{w}\,\htmlClass{hl-x}{x_i} + \htmlClass{hl-b}{b}"></div>
-            <p><span data-tex="\hat y_i"></span> (“y-hat”) is the prediction for student <span data-tex="i"></span>.
-              <span data-tex="x_i"></span> is their hours studied. <span data-tex="w"></span> is the slope (extra points per hour),
-              <span data-tex="b"></span> is the intercept (predicted score with zero hours). <span data-tex="w"></span> and
-              <span data-tex="b"></span> are the <strong>parameters</strong>: the knobs learning turns.</p>
+            <div class="title">The guess</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-yhat}{\hat y} = \htmlClass{hl-w}{w} \times \htmlClass{hl-x}{x} + \htmlClass{hl-b}{b}"></div>
+            <p class="say">guess = steepness × hours + starting point</p>
+            <p>The little hat on <span data-tex="\hat y"></span> (say “y hat”) means “this is only a guess”.</p>
           </div>
           <div class="math-step">
-            <div class="title">② How wrong is one prediction? The residual</div>
-            <div class="tex" data-tex-display="\htmlClass{hl-res}{r_i} = \htmlClass{hl-y}{y_i} - \htmlClass{hl-yhat}{\hat y_i}"></div>
-            <p><span data-tex="y_i"></span> is the real score. The residual is the vertical gap between the dot and the line. It can be positive (line too low) or negative (line too high).</p>
+            <div class="title">The miss</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-res}{\text{miss}} = \htmlClass{hl-y}{y} - \htmlClass{hl-yhat}{\hat y}"></div>
+            <p class="say">miss = real score − guess</p>
+            <p>The proper name for a miss is <em>residual</em>. It means “what's left over”.</p>
           </div>
           <div class="math-step">
-            <div class="title">③ Square it</div>
-            <div class="tex" data-tex-display="\htmlClass{hl-sq}{r_i^{\,2}} = (y_i - \hat y_i)^2"></div>
-            <p>Squaring makes every miss count as positive, so misses above and below can't cancel out.
-              And it punishes big misses hard: a miss twice as large costs <strong>four</strong> times as much. That's why line B won in step 1.</p>
+            <div class="title">The loss</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-loss}{L} = \htmlClass{hl-sum}{\text{average of }\, (y - \hat y)^2}"></div>
+            <p class="say">loss = the average square</p>
+            <p>The small <span data-tex="^2"></span> means “times itself”. The full name is <em>mean squared error</em>:
+              the <b>error</b> is the miss, <b>squared</b> means times itself, and <b>mean</b> is another word for average.</p>
           </div>
           <div class="math-step">
-            <div class="title">④ Average over everyone: the loss</div>
-            <div class="tex" data-tex-display="\htmlClass{hl-loss}{L(w, b)} = \frac{1}{n}\htmlClass{hl-sum}{\sum_{i=1}^{n}\big(y_i - (w x_i + b)\big)^2}"></div>
-            <p>Add up all the squares and divide by the number of students <span data-tex="n"></span>: the <strong>mean squared error</strong> (MSE).
-              Note that <span data-tex="L"></span> is a function of <span data-tex="w"></span> and <span data-tex="b"></span>, not of the data:
-              the data is fixed, the knobs move. That function is exactly the landscape you clicked on.</p>
-          </div>
-          <div class="math-step">
-            <div class="title">⑤ Learning = finding the lowest point</div>
-            <div class="tex" data-tex-display="\htmlClass{hl-best}{(w^*, b^*)} = \arg\min_{w,\,b}\; L(w, b)"></div>
-            <p>“argmin” means: the knob settings that make <span data-tex="L"></span> smallest. Training a model is nothing more than solving this.</p>
-          </div>
-          <div class="math-step" style="border-color:var(--param)">
-            <div class="title">⑥ The same recipe, all the way to GPT</div>
-            <div class="tex" data-tex-display="\theta^* = \arg\min_{\theta}\; \frac{1}{n}\sum_{i=1}^{n} \ell\big(f_\theta(x_i),\, y_i\big)"></div>
-            <p>Swap the line for any model <span data-tex="f_\theta"></span> with parameters <span data-tex="\theta"></span> (could be billions),
-              swap squared error for any loss <span data-tex="\ell"></span>. Same three ingredients: <strong>model, loss, search</strong>.
-              The rest of this course is better models, better losses and better ways to search.</p>
+            <div class="title">Learning</div>
+            <p class="say" style="margin-top:8px">Find the <span class="hl-w enclosing" data-tex="w"></span> and <span class="hl-b enclosing" data-tex="b"></span>
+              that make <span data-tex="L"></span> <span class="hl-best enclosing">as small as possible</span>.</p>
+            <p>That's all “training an AI” means. A chatbot has billions of knobs instead of 2, but it's the same sentence.</p>
           </div>
         </div>
         <div class="sticky">
           <div class="card">
             <svg id="derive-plot"></svg>
             <div class="row readout" id="derive-loss" style="margin-top:6px;padding:4px 6px">
-              <span class="small muted">L(w, b) right now:</span><strong class="mono" id="derive-loss-val"></strong>
+              <span class="small muted">Loss for all 12 students:</span><strong class="mono" id="derive-loss-val"></strong>
             </div>
           </div>
         </div>
       </div>
+      <details class="why deeper"><summary>Go deeper (optional): how you'll see this written in books</summary>
+        <div class="tex" data-tex-display="L(w,b) = \frac{1}{n}\sum_{i=1}^{n}\big(y_i - (w x_i + b)\big)^2 \qquad\qquad w^*, b^* = \arg\min_{w,b} L(w,b)"></div>
+        <p><span data-tex="\sum"></span> means “add them all up”, <span data-tex="n"></span> is how many students there are, so
+          <span data-tex="\frac{1}{n}\sum"></span> is simply “the average”. <span data-tex="\arg\min"></span> means “the settings that give the smallest value”.
+          You don't need to remember this now.</p></details>
 
-      <h3>Vocabulary you now own</h3>
+      <h3>The words you now know</h3>
       <div class="card" style="padding:6px 12px">
         <table class="vocab">
-          <tr><th>Word</th><th>Meaning</th><th>In our example</th></tr>
-          <tr><td><strong>Data</strong></td><td>Examples we learn from</td><td>12 students</td></tr>
-          <tr><td><strong>Feature</strong> <span data-tex="x"></span></td><td>What we know going in</td><td>hours studied</td></tr>
-          <tr><td><strong>Label / target</strong> <span data-tex="y"></span></td><td>What we want to predict</td><td>exam score</td></tr>
-          <tr><td><strong>Model</strong> <span data-tex="f"></span></td><td>A family of guesses, shaped by parameters</td><td>all straight lines</td></tr>
-          <tr><td><strong>Parameters</strong> <span data-tex="\theta"></span></td><td>The knobs</td><td><span data-tex="w,\ b"></span></td></tr>
-          <tr><td><strong>Loss</strong> <span data-tex="L"></span></td><td>One number for “how wrong”</td><td>mean squared error</td></tr>
-          <tr><td><strong>Training / fitting</strong></td><td>Searching for the parameters with the lowest loss</td><td>dragging the handles; grid search</td></tr>
+          <tr><th>Word</th><th>What it means</th><th>In our example</th></tr>
+          <tr><td><strong>Data</strong></td><td>The examples we learn from</td><td>12 students</td></tr>
+          <tr><td><strong>Model</strong></td><td>A rule for guessing, with knobs you can turn</td><td>a straight line</td></tr>
+          <tr><td><strong>Parameters</strong></td><td>The knobs</td><td>starting point and steepness</td></tr>
+          <tr><td><strong>Prediction</strong></td><td>A guess made by the model</td><td>“about 69”</td></tr>
+          <tr><td><strong>Loss</strong></td><td>One number for how wrong the model is</td><td>the average square</td></tr>
+          <tr><td><strong>Training</strong></td><td>Turning the knobs to make the loss small</td><td>what you did in Mission 2</td></tr>
         </table>
       </div>
     </section>
 
-    <!-- 4 BUILD -->
+    <!-- 5 BUILD WITH AI -->
     <section class="step" id="build">
-      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Build</div><h2>Write it yourself</h2></div></div>
+      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Build with AI</div><h2>Claude writes it. You make sure it's right.</h2></div></div>
+      <p>You won't type any code here. AI does that in seconds. What it can't do is know what you meant, or notice when a result is silly.
+        That part is your job, and it has four steps: <strong>ask, read, check, judge.</strong></p>
+
+      <h3>Ask</h3>
+      <div class="card" id="ask-predict"></div>
       <div class="card">
-        <p style="margin-top:0">Open the notebook. It's reactive: change a value and everything that depends on it reruns.</p>
-        <div class="row"><code>uv run marimo edit modules/01-what-is-learning/notebook.py</code>
-          <button data-copy="uv run marimo edit modules/01-what-is-learning/notebook.py">Copy</button></div>
-        <p class="small muted">Run it from the playground folder. In Claude Code you can also just say “open the module 01 notebook”.</p>
-        <ol>
-          <li><strong>Predict and measure</strong>: write <code>predict(x, w, b)</code> and <code>mse(...)</code> in NumPy (about 4 lines).</li>
-          <li><strong>Search</strong>: write your own grid search and draw the loss landscape.</li>
-          <li><strong>Check against the pros</strong>: compare with scikit-learn's <code>LinearRegression</code> in one line.</li>
-          <li><strong>Real data</strong>: fit a line to a real medical dataset (diabetes progression vs body-mass index).</li>
-        </ol>
-        <button id="build-done">I finished the notebook ✓</button>
+        <p style="margin-top:0"><strong>Try it for real.</strong> Copy this request and paste it into your chat with Claude.</p>
+        <pre class="request" id="request">I have 12 students: how many hours each one studied and their exam score.
+Write a short program in the Module 01 notebook that finds the straight line
+that best guesses the score from the hours.
+
+Measure how wrong a line is with the average of the squared misses.
+Try 161 values each for the steepness (-2 to 14) and the starting point (-10 to 70), and keep the best.
+
+Show me: the best line drawn over the dots, its steepness, its starting point and its loss.
+Explain each line of code in plain English. Then ask me how I would check it.</pre>
+        <button data-copy-from="request">Copy the request</button>
+      </div>
+
+      <h3>Read</h3>
+      <p>This is the heart of what comes back. You don't need to be able to write it, only to follow what it's doing.</p>
+      <div class="card codewalk">
+        <div><code>guess = steepness * hours + start</code><span>For every student at once, work out the line's guess. The <b>*</b> means “times”.</span></div>
+        <div><code>miss = real_score - guess</code><span>How far off each guess was.</span></div>
+        <div><code>loss = average(miss * miss)</code><span>Square each miss, then average. One number for how wrong.</span></div>
+        <div><code>if loss &lt; best_loss: keep this line</code><span>If this line is less wrong than the best so far, remember it.</span></div>
+      </div>
+
+      <h3>Check</h3>
+      <p>Wrong machine learning code usually runs without any error message, so “it ran” proves nothing. The best check is
+        <strong>a case where you already know the answer</strong>. Below are three versions an AI might give you for the loss.
+        Each one was tested on two guesses, one <b>10 too low</b> and one <b>10 too high</b>. The right loss is
+        (100 + 100) ÷ 2 = <b>100</b>.</p>
+      <div id="bugs"></div>
+
+      <h3>Judge</h3>
+      <p>Even correct code can give a silly answer. Your line learned from students who studied 1 to 9 hours. Slide to an unusual student:</p>
+      <div class="card">
+        <div class="slider" style="grid-template-columns:130px 1fr 80px"><span>hours studied</span><input type="range" id="far" min="0" max="24" step="0.5" value="6" aria-label="hours studied"><output id="far-out"></output></div>
+        <div class="stats" style="margin-top:12px"><div class="stat"><span class="label">The model predicts</span><span class="value" id="far-score"></span></div></div>
+        <div id="far-note" class="callout" style="margin-bottom:0"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <p style="margin-top:0"><strong>Optional lab.</strong> A notebook with the full program, explained line by line, and sliders to test it. Say
+          “open the Module 01 lab” to Claude, or run:</p>
+        <div class="row"><code>uv run marimo edit modules/01-what-is-learning/notebook.py --watch</code>
+          <button data-copy="uv run marimo edit modules/01-what-is-learning/notebook.py --watch">Copy</button></div>
       </div>
     </section>
 
-    <!-- 5 BREAK -->
+    <!-- 6 BREAK -->
     <section class="step" id="break">
-      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Break</div><h2>Make it fail on purpose</h2></div></div>
+      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Break</div><h2>Now try to fool it</h2></div></div>
+      <p><strong>Why break it on purpose?</strong> Because once you've seen how a model goes wrong, you'll recognise it when it happens for real.</p>
       <div class="card" id="break-predict"></div>
       <div class="grid-2" style="margin-top:16px">
         <div class="card">
           <svg id="break-plot"></svg>
-          <div class="legend"><span class="k-best">best line by squared error (MSE)</span><span class="k-model" id="mae-legend">best line by absolute error (MAE)</span></div>
+          <div class="legend"><span class="k-best">the best line for these dots</span><span class="k-model" id="mae-legend">best line without squaring</span></div>
         </div>
         <div>
           <div class="card">
-            <p style="margin-top:0"><strong>Every dot is draggable.</strong> The green line refits itself instantly.</p>
+            <p style="margin-top:0"><strong>Drag any dot.</strong> The green line re-learns straight away.</p>
             <div class="row">
-              <button id="add-outlier">Add an ill student</button>
+              <button id="add-outlier">Add a student who was ill</button>
               <button id="reset-points">Reset</button>
             </div>
-            <div class="row" style="margin-top:10px">
-              <label class="toggle"><input type="checkbox" id="tog-mae"> also show the absolute-error line</label>
-            </div>
-            <div class="slider" style="margin-top:12px;grid-template-columns:120px 1fr 40px"><span>students kept</span><input type="range" id="n-points" min="2" max="12" step="1" value="12"><output id="n-out">12</output></div>
+            <div class="slider" style="margin-top:12px;grid-template-columns:120px 1fr 40px"><span>students kept</span><input type="range" id="n-points" min="2" max="12" step="1" value="12" aria-label="students kept"><output id="n-out">12</output></div>
             <div class="stats" style="margin-top:12px">
-              <div class="stat"><span class="label">MSE line slope</span><span class="value" id="brk-w" style="font-size:1.3rem;color:var(--best)"></span></div>
-              <div class="stat"><span class="label">MAE line slope</span><span class="value" id="brk-w1" style="font-size:1.3rem;color:var(--model)"></span></div>
-              <div class="stat"><span class="label">MSE</span><span class="value" id="brk-mse" style="font-size:1.3rem"></span></div>
+              <div class="stat"><span class="label">Points per hour</span><span class="value" id="brk-w" style="font-size:1.3rem;color:var(--best)"></span></div>
+              <div class="stat"><span class="label">Loss</span><span class="value" id="brk-mse" style="font-size:1.3rem"></span></div>
             </div>
           </div>
           <div class="card small">
-            <strong>Try these:</strong>
+            <strong>Two things to try</strong>
             <ol style="margin:.4em 0 0;padding-left:1.2em">
-              <li>Drag one dot far down. How much does the green line tilt? Now turn on the MAE line. Which one cares less?</li>
-              <li>Slide “students kept” down to 2. The loss hits exactly 0. Would you trust that line to predict a new student?</li>
+              <li>Add an ill student. How far does the line tilt for just one person?</li>
+              <li>Reset, then slide “students kept” down to 2. The loss is now 0. Would you trust this line?</li>
             </ol>
           </div>
         </div>
       </div>
       <div class="callout warn" style="margin-top:16px">
-        <strong>What you just found.</strong> Squared error lets one extreme point drag the whole model (it's <em>sensitive to outliers</em>);
-        absolute error shrugs it off but is harder to optimize. And <em>zero loss on your data does not mean a good model</em>:
-        with 2 points any line fits perfectly. That second problem has a name, <strong>overfitting</strong>, and gets its own module (08).
+        <strong>What to take away.</strong> One unusual example can pull the whole model off course, because its square is huge.
+        And a loss of zero isn't always good news: any 2 dots can be joined by a perfect line, which proves nothing about the next student.
       </div>
+      <details class="why deeper"><summary>Go deeper (optional): what if we don't square?</summary>
+        <p>We could use the plain size of each miss instead. That line cares less about one extreme student.
+          <label class="toggle"><input type="checkbox" id="tog-mae"> show that line in blue</label>
+          Its points per hour: <b class="mono" id="brk-w1"></b>. Neither choice is always right. Choosing what counts as “wrong” is a human decision.</p></details>
     </section>
 
-    <!-- 6 CHECK -->
+    <!-- 7 CHECK -->
     <section class="step" id="check">
-      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Check</div><h2>Prove it to yourself</h2></div></div>
+      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Check</div><h2>See what stuck</h2></div></div>
       <div class="card" id="quiz"></div>
-      <h3>Teach-back</h3>
+      <h3>Explain it back</h3>
       <div class="card" id="teachback"></div>
     </section>
 
-    <!-- 7 CARD -->
+    <!-- 8 CARD -->
     <section class="step" id="card">
-      <div class="step-head"><span class="step-num">8</span><div><div class="step-kind">Card</div><h2>Your cheat sheet</h2></div></div>
+      <div class="step-head"><span class="step-num">8</span><div><div class="step-kind">Card</div><h2>Keep this</h2></div></div>
       <div class="card">
         <div class="grid-even">
           <div>
-            <h3 style="margin-top:0">The recipe</h3>
+            <h3 style="margin-top:0">The idea in four lines</h3>
             <ol style="padding-left:1.2em;margin:0">
-              <li><strong>Model</strong>: <span data-tex="\hat y = w x + b"></span></li>
-              <li><strong>Loss</strong>: <span data-tex="L = \tfrac1n\sum (y_i-\hat y_i)^2"></span></li>
-              <li><strong>Search</strong>: <span data-tex="\arg\min_{w,b} L"></span></li>
+              <li>Start with <strong>examples</strong>.</li>
+              <li>Pick a <strong>model</strong>: a rule for guessing, with knobs.</li>
+              <li>Measure the <strong>loss</strong>: one number for how wrong it is.</li>
+              <li><strong>Turn the knobs</strong> to make the loss smaller. Repeat.</li>
             </ol>
-            <h3>Gotchas</h3>
-            <ul style="padding-left:1.2em;margin:0">
-              <li>MSE squares misses: outliers pull hard.</li>
-              <li>Zero training loss ≠ good model.</li>
-              <li>Grid search cost = values<sup>knobs</sup>.</li>
-            </ul>
           </div>
           <div>
-            <h3 style="margin-top:0">Code</h3>
-<pre class="mono small" style="background:var(--panel-2);padding:12px;border-radius:8px;overflow-x:auto;margin:0">def predict(x, w, b):
-    return w * x + b
-
-def mse(x, y, w, b):
-    return np.mean((y - predict(x, w, b))**2)
-
-# the library way
-LinearRegression().fit(x[:, None], y)</pre>
+            <h3 style="margin-top:0">Before you trust AI's answer</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li>Did I test it on a case where I know the answer?</li>
+              <li>Could misses be cancelling each other out?</li>
+              <li>Is one strange example pulling everything?</li>
+              <li>Am I asking about something far from the examples?</li>
+              <li>Is the result too good to be true?</li>
+            </ul>
           </div>
         </div>
         <p class="small muted" style="margin-bottom:0">Saved as <code>modules/01-what-is-learning/card.md</code>.</p>
-        <div class="row" style="margin-top:10px"><button class="primary" id="card-done">Got it ✓ module complete</button>
+        <div class="row" style="margin-top:10px"><button class="primary" id="card-done">Module complete ✓</button>
           <span class="small muted">Next: <strong>02 Vectors &amp; matrices</strong>. Say “build module 02” to Claude.</span></div>
       </div>
     </section>

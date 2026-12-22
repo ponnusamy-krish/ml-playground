@@ -10,7 +10,7 @@
     {
       "name": "notebooks",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "marimo", "edit", "modules", "--port", "2718", "--headless", "--no-token"],
+      "runtimeArgs": ["run", "marimo", "edit", "modules", "--port", "2718", "--headless", "--no-token", "--watch"],
       "port": 2718
     }
   ]

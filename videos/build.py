@@ -12,11 +12,14 @@ Steps:
 """
 
 import argparse
+import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -55,11 +58,73 @@ def vtt_time(t):
     return f"{int(h):02d}:{int(m):02d}:{s:06.3f}"
 
 
+def count_parts(scene_file):
+    sys.path.insert(0, str(VIDEOS))
+    spec = importlib.util.spec_from_file_location("lesson_scene", scene_file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return len(mod.Lesson.PARTS or [])
+
+
+def render(vdir, build, preview, jobs):
+    """Render the scene's PARTS at the same time, join them, and merge their timelines."""
+    quality = ["-ql"] if preview else ["-r", "1920,1080", "--fps", "30"]
+    media = build / "media"
+    if media.exists():  # generated files only; a stale part must never end up in the video
+        shutil.rmtree(media)
+    for old in build.glob("timeline*.json"):
+        old.unlink()
+    n = count_parts(vdir / "scene.py")
+    parts = list(range(n)) if n else [None]
+
+    def one(i):
+        out = media / ("all" if i is None else f"part{i}")
+        env = {**os.environ, "PYTHONPATH": str(VIDEOS), "PYTHONIOENCODING": "utf-8"}
+        if i is not None:
+            env["VIDEO_PART"] = str(i)
+        p = subprocess.run([sys.executable, "-W", "ignore", "-m", "manim", "render", *quality, "--disable_caching", "--progress_bar", "none",
+                            "--media_dir", str(out), "-o", "lesson", str(vdir / "scene.py"), "Lesson"],
+                           cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for line in p.stdout.splitlines():
+            if line.startswith("LATE"):
+                print(line, flush=True)
+        if p.returncode:
+            raise RuntimeError(f"part {i} failed:\n{p.stdout[-2500:]}\n{p.stderr[-2500:]}")
+        print(f"rendered part {i}", flush=True)
+        return next(out.rglob("lesson.mp4"))
+
+    print(f">> rendering {len(parts)} part(s), {jobs} at a time", flush=True)
+    with ThreadPoolExecutor(jobs) as pool:
+        files = list(pool.map(one, parts))
+    if n == 0:
+        return files[0]
+
+    # each part keeps its own clock; shift it by the real length of the parts before it
+    merged, offset, estimated = [], 0.0, False
+    for i, f in enumerate(files):
+        tl = json.loads((build / f"timeline.{i}.json").read_text(encoding="utf-8"))
+        merged += [{"id": e["id"], "start": round(e["start"] + offset, 3)} for e in tl["timeline"]]
+        estimated |= tl["estimated"]
+        length = float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", str(f)],
+                                      capture_output=True, text=True, check=True).stdout.strip())
+        if abs(length - tl["end"]) > 0.5:
+            print(f"WARNING part {i}: video is {length:.2f}s but its clock says {tl['end']:.2f}s", flush=True)
+        offset += length
+    (build / "timeline.json").write_text(json.dumps({"timeline": merged, "end": round(offset, 3), "estimated": estimated}, indent=1), encoding="utf-8")
+    listing = build / "parts.txt"
+    listing.write_text("".join(f"file '{f.as_posix()}'\n" for f in files), encoding="utf-8")
+    silent = build / "silent.mp4"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", silent])
+    return silent
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_id")
     ap.add_argument("--preview", action="store_true", help="low quality, quick render")
     ap.add_argument("--skip-voice", action="store_true")
+    ap.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 4) // 2)),
+                    help="how many parts to render at the same time (default: half the CPU cores, at most 8)")
     args = ap.parse_args()
 
     vdir = VIDEOS / args.video_id
@@ -71,12 +136,7 @@ def main():
         run(["uv", "run", "--project", VIDEOS / "tts", "python", VIDEOS / "tts" / "narrate.py", vdir])
 
     # 2. render
-    quality = ["-ql"] if args.preview else ["-r", "1920,1080", "--fps", "30"]
-    media = build / "media"
-    run([sys.executable, "-m", "manim", "render", *quality, "--disable_caching",
-         "--media_dir", media, "-o", "lesson", vdir / "scene.py", "Lesson"],
-        env={**__import__("os").environ, "PYTHONPATH": str(VIDEOS)})
-    silent = next(media.rglob("lesson.mp4"))
+    silent = render(vdir, build, args.preview, args.jobs)
 
     # 3. mix narration at the times the scene recorded
     nar = json.loads((build / "narration.json").read_text(encoding="utf-8"))
@@ -117,8 +177,9 @@ def main():
     chapters = [{"id": e["id"], "title": titles.get(e["id"], e["id"]), "start": e["start"]} for e in tl["timeline"]]
     (OUT / f"{args.video_id}{suffix}.chapters.json").write_text(json.dumps(chapters, indent=1), encoding="utf-8")
 
-    # poster frame: the title card
-    run(["ffmpeg", "-y", "-v", "error", "-ss", "2.5", "-i", final, "-frames:v", "1", "-q:v", "3",
+    # poster frame: near the end of the first chapter, where the title card is
+    poster_time = round(tl["timeline"][1]["start"] - 1.5, 2) if len(tl["timeline"]) > 1 else 2.5
+    run(["ffmpeg", "-y", "-v", "error", "-ss", str(poster_time), "-i", final, "-frames:v", "1", "-q:v", "3",
          OUT / f"{args.video_id}{suffix}.jpg"])
 
     mins = tl["end"] / 60

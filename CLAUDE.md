@@ -7,31 +7,46 @@ The full roadmap is in `PLAN.md`. Where the learner is right now is in `progress
 
 ## The learner
 
-- Starting as a novice, wants to learn fast without losing depth.
-- Learns best by seeing first, then the maths, then the code.
+- A complete beginner. Assume no maths beyond adding and multiplying, no coding, no jargon.
+- Asks **why**. Always give the reason an idea exists before how it works.
+- Learns best by seeing first, then numbers, then symbols.
+- Does **not** hand-write code. The learner directs AI, so teach asking, reading, checking and judging.
 - Prefers short explanations tied to something on screen over long prose.
+
+## Beginner rules (apply to pages, videos, notebooks, cards and chat)
+
+1. **Why first.** Start each idea with the problem it solves ("the misses cancel out, so...").
+2. **No word before its explanation.** Plain word first, then the proper name: "the miss (its proper name is the *residual*)".
+3. **Everyday example → picture → real numbers → symbol.** Never start with a formula.
+4. **One new idea at a time.** Short sentences. If a sentence needs two new words, split it.
+5. **Extra depth goes behind a "Go deeper" fold**, never in the main path.
+6. **Never require typing code.** No blanks to fill in, no "implement this".
 
 ## The loop every module follows
 
 The research behind it, and the rules for videos: `docs/how-we-teach.md`. Follow it.
 
-1. **Predict**: a question before any explanation. The learner commits to a guess.
-2. **Watch**: a narrated Manim video under 6 minutes (`videos/<id>/`, see `videos/README.md`),
+1. **Predict**: a common-sense question that needs no new vocabulary. The learner commits to a guess.
+2. **Watch**: a narrated Manim video of about 10 minutes (`videos/<id>/`, see `videos/README.md`),
    using the same pictures and colours as the explorable that follows.
-3. **See**: a browser explorable (sliders, dragging, animation) in the hub.
-4. **Derive**: the maths step by step, with symbols linked to the visual
-   (hovering a term highlights the matching thing in the plot).
-5. **Build**: a marimo notebook. From scratch in NumPy first, then the library one-liner.
-6. **Break**: guided experiments that make it fail (outliers, bad learning rate, tiny data).
+3. **See**: a browser explorable (sliders, dragging, animation) in the hub, with small numbered missions.
+4. **Maths** (section id `derive`): work it out with 3 real numbers first, then the same thing in symbols
+   (hovering a symbol highlights the matching thing in the plot), each with a plain-English reading.
+5. **Build with AI** (section id `build`): Ask → Read → Check → Judge. Give a ready request to copy to Claude,
+   explain the finished code line by line, test it against a known answer, and spot planted bugs.
+6. **Break**: guided experiments that make it fail (outliers, silly inputs, tiny data).
 7. **Check**: 5 questions in the hub page + a **teach-back** in chat: the learner explains
    the idea, you probe for gaps with follow-up questions. Don't hand out the answer;
    ask the question that leads to it.
-8. **Card**: `modules/<id>/card.md`, a one-page cheat sheet (formula, picture idea, code, gotchas).
+8. **Card**: `modules/<id>/card.md`, a one-page cheat sheet (idea, picture, reusable request, warning signs).
+
+When the learner pastes a Build request: write the code for them in the module's notebook, explain it in
+plain English, then ask them how they would check it. Don't declare it correct before they have checked it.
 
 ## Rules for teaching
 
 - Build modules **just in time**, one at a time, adapted to what `progress.md` says is shaky.
-- Each new stage starts with a short **entry diagnostic** (5 to 8 questions in chat).
+- Each new stage starts with a short **entry diagnostic** (5 to 8 plain-language questions in chat).
   Skip material the learner already knows; teach only the gaps.
 - Intuition before notation. Never introduce a symbol without pointing at what it means on screen.
 - When the learner is confused, offer a quick "show me" visual (an inline widget or a small
@@ -47,10 +62,10 @@ hub/                       Vite web app (vanilla JS, no framework)
   index.html               module index (reads hub/src/modules.js)
   src/style.css            shared design system: use its CSS variables and classes
   src/lib/                 shared helpers: katex.js (maths + hover links), widgets.js
-                           (predict box, quiz), plot.js (SVG scales/axes)
+                           (predict box, quiz, spotTheBug, video), plot.js (SVG scales/axes)
   modules/<id>/index.html  the module page (Predict, See, Derive, Break, Check)
   modules/<id>/main.js     its interactivity
-modules/<id>/notebook.py   marimo notebook (Build + Break)
+modules/<id>/notebook.py   marimo notebook (the Build with AI lab)
 modules/<id>/card.md       cheat sheet
 lib/                       shared Python helpers (import with `from lib import ...`)
 data/                      downloaded datasets (git-ignored)
@@ -60,7 +75,7 @@ Module ids look like `01-what-is-learning`. Use the same id in `hub/modules/`, `
 and `hub/src/modules.js`.
 
 When building a new module page, copy the structure of `hub/modules/01-what-is-learning/`:
-same sections, same widgets, same design system. Maths uses KaTeX with
+same sections, same widgets (including `why` folds and `spotTheBug`), same design system. Maths uses KaTeX with
 `\htmlClass{hl-<name>}{...}` to make a term hoverable; see `src/lib/katex.js`.
 
 ## Environment
@@ -68,7 +83,7 @@ same sections, same widgets, same design system. Maths uses KaTeX with
 - Python 3.13 via `uv`. PyTorch with CUDA 13 (`cu130` index in `pyproject.toml`).
   GPU: RTX 5060 Ti, 16 GB. Use `uv run ...`, never a global pip.
 - Hub: `npm run dev --prefix hub` → http://localhost:5173
-- Notebooks: `uv run marimo edit modules --port 2718` → http://localhost:2718
+- Notebooks: `uv run marimo edit modules --port 2718 --watch` (`--watch` = your edits appear live) → http://localhost:2718
 - GPU check: `uv run python lib/gpu_check.py`
 - Launch configs for the browser pane are in `.claude/launch.json` (`hub`, `notebooks`).
 

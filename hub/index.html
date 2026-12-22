@@ -10,12 +10,12 @@
   <header class="topbar"><div class="wrap"><a class="home" href="/">ML Playground</a></div></header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Novice → advanced</div>
-      <h1>Learn machine learning by seeing it, deriving it, then building it.</h1>
-      <p class="lede">Every module follows the same loop. You guess first, watch a short animated explainer, play with it, work through the maths
-        with each symbol linked to the picture, build it in code, break it on purpose, then explain it back.</p>
+      <div class="eyebrow">From complete beginner to advanced</div>
+      <h1>Learn machine learning by seeing it, understanding why, then directing AI to build it.</h1>
+      <p class="lede">You need no coding, and no maths beyond adding and multiplying. Every idea starts with why it exists, then a picture,
+        then real numbers. Claude writes the code; you learn to ask for it, check it and spot what's wrong.</p>
       <ul class="goals">
-        <li>1 Predict</li><li>2 Watch</li><li>3 See</li><li>4 Derive</li><li>5 Build</li><li>6 Break</li><li>7 Check</li><li>8 Card</li>
+        <li>1 Predict</li><li>2 Watch</li><li>3 See</li><li>4 Maths</li><li>5 Build with AI</li><li>6 Break</li><li>7 Check</li><li>8 Card</li>
       </ul>
     </section>
 
@@ -31,7 +31,7 @@
     <div class="card">
       <h3 style="margin-top:0">Running the playground</h3>
       <p class="small">Hub (this page): <code>npm run dev --prefix hub</code> → <code>localhost:5173</code><br>
-        Notebooks (Build &amp; Break steps): <code>uv run marimo edit modules</code> → <code>localhost:2718</code><br>
+        Notebooks (optional labs): <code>uv run marimo edit modules --port 2718 --watch</code> → <code>localhost:2718</code><br>
         GPU check: <code>uv run python lib/gpu_check.py</code></p>
       <p class="small muted">In Claude Code, say “next module”, “show me &lt;thing&gt;”, or paste your teach-back. Claude reads <code>progress.md</code> and picks up where you left off.</p>
     </div>

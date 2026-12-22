@@ -27,11 +27,11 @@ import soundfile as sf
 
 # A calm, neutral delivery. exaggeration < 0.5 = less dramatic; lower temperature = steadier.
 VOICE = {"exaggeration": 0.4, "cfg_weight": 0.3, "temperature": 0.7}
-GAP_SENTENCE = 0.45   # seconds of silence between sentences
+GAP_SENTENCE = 0.6   # seconds of silence between sentences
 SEED = 1234
-# Pace: letters spoken per second. ~12.5 is a calm teaching pace (about 145 words/min).
+# Pace: letters spoken per second. ~12 is a calm pace for beginners.
 # Faster takes are slowed with ffmpeg's pitch-preserving atempo filter, never by more than MIN_TEMPO.
-TARGET_LPS = 12.5
+TARGET_LPS = 12.0
 MIN_TEMPO = 0.78
 
 

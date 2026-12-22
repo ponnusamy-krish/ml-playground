@@ -1,6 +1,6 @@
 # Lesson videos
 
-Narrated, animated explainers (Manim + Chatterbox), one per module, under 6 minutes.
+Narrated, animated explainers (Manim + Chatterbox), one per module, about 10 minutes.
 Design rules: [docs/how-we-teach.md](../docs/how-we-teach.md).
 
 ```
@@ -27,7 +27,13 @@ First run on a machine: `uv sync --project videos/tts` (downloads Chatterbox and
 - Animation only → add `--skip-voice`.
 - `narrate.py` transcribes every take with Whisper; clipped or garbled takes are redone with a new seed,
   anything that still fails is listed under "CHECK BY EAR".
-- Pace is evened out to about 12.5 letters/s (a calm teaching pace) with ffmpeg `atempo`.
+- Pace is evened out to about 12 letters/s (a calm pace for beginners) with ffmpeg `atempo`.
+
+- Rendering is split: `PARTS` in `scene.py` lists groups of methods, and `build.py` renders the groups at the
+  same time (`--jobs N` to change how many), then joins them. Put shared objects in `prepare()`.
+- `LATE 1.2s: [loss] sentence 3` in the output means an animation is too long and the picture has fallen
+  behind the voice. Shorten the animations before that sentence.
+- `Indicate(...)` on a temporary object leaves it on screen. Use `self.pulse(...)` (see Module 01's scene).
 
 ## Voice settings
 

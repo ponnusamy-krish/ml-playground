@@ -5,8 +5,8 @@ export const STEPS = [
   ["predict", "Predict"],
   ["watch", "Watch"],
   ["see", "See"],
-  ["derive", "Derive"],
-  ["build", "Build"],
+  ["derive", "Maths"],
+  ["build", "Build with AI"],
   ["break", "Break"],
   ["check", "Check"],
   ["card", "Card"],
@@ -170,13 +170,13 @@ export function teachBack(el, cfg, s) {
     <textarea placeholder="Write it in your own words. Rough is fine.">${saved.replace(/</g, "&lt;")}</textarea>
     <div class="row" style="margin-top:10px">
       <button class="primary">Copy for Claude</button>
-      <span class="hint">Then paste it into your Claude Code chat. Claude will ask follow-up questions to find any gaps.</span>
+      <span class="hint">Then paste it into your Claude Code chat. Claude will ask a few questions to find anything that is still unclear.</span>
     </div>`;
   const ta = el.querySelector("textarea");
   const btn = el.querySelector("button");
   ta.addEventListener("input", () => s?.set("teachback", ta.value));
   btn.addEventListener("click", async () => {
-    const text = `Teach-back for module ${cfg.moduleId}. Here is my explanation:\n\n${ta.value.trim()}\n\nProbe my understanding with follow-up questions, then update progress.md.`;
+    const text = `Teach-back for module ${cfg.moduleId}. Here is my explanation:\n\n${ta.value.trim()}\n\nAsk me one simple question at a time to find what I haven't understood yet, then update progress.md.`;
     try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }
     catch { ta.select(); btn.textContent = "Select + Ctrl+C"; }
     setTimeout(() => (btn.textContent = "Copy for Claude"), 2000);
@@ -220,12 +220,54 @@ export async function lessonVideo(section, videoId, { onWatched } = {}) {
   } catch { box.remove(); }
 }
 
-/** Copy-to-clipboard for any button with data-copy="text". */
+/**
+ * Code review: the learner approves or sends back each AI-written version, then sees why.
+ * cfg: { key, items: [{ title, code, test, ok, why }], onComplete(right, total) }
+ */
+export function spotTheBug(el, cfg, s) {
+  const key = "review:" + cfg.key;
+  const answers = { ...(s?.get(key, {}) || {}) };
+  el.className = "bugs";
+  el.innerHTML = cfg.items.map((it, i) => `
+    <div class="card bug" data-i="${i}">
+      <strong>${it.title}</strong>
+      <pre class="mono small"></pre>
+      <div class="test mono small"></div>
+      <div class="row"><button data-a="1">Approve</button><button data-a="0">Send it back</button></div>
+      <div class="slot"></div>
+    </div>`).join("");
+  const boxes = [...el.querySelectorAll(".bug")];
+  const show = (i) => {
+    const it = cfg.items[i], box = boxes[i], right = answers[i] === it.ok;
+    box.querySelectorAll("button").forEach((b) => {
+      b.disabled = true;
+      b.classList.toggle("picked", (b.dataset.a === "1") === answers[i]);
+    });
+    box.querySelector(".slot").innerHTML = `<div class="reveal callout ${right ? "good" : "warn"}"><strong>${right ? "Good call." : it.ok ? "This one was fine." : "This one has a mistake."}</strong> ${it.why}</div>`;
+  };
+  const finish = () => {
+    if (Object.keys(answers).length < cfg.items.length) return;
+    cfg.onComplete && cfg.onComplete(cfg.items.filter((it, i) => answers[i] === it.ok).length, cfg.items.length);
+  };
+  boxes.forEach((box, i) => {
+    box.querySelector("pre").textContent = cfg.items[i].code;
+    box.querySelector(".test").textContent = cfg.items[i].test;
+    box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      answers[i] = b.dataset.a === "1";
+      s?.set(key, answers);
+      show(i); finish();
+    }));
+    if (answers[i] !== undefined) show(i);
+  });
+  finish();
+}
+
+/** Copy-to-clipboard for any button with data-copy="text", or data-copy-from="element id". */
 export function wireCopyButtons(root = document) {
-  root.querySelectorAll("[data-copy]").forEach((b) => {
+  root.querySelectorAll("[data-copy], [data-copy-from]").forEach((b) => {
     b.addEventListener("click", async () => {
       const old = b.textContent;
-      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; }
+      try { await navigator.clipboard.writeText(b.dataset.copy ?? document.getElementById(b.dataset.copyFrom).textContent); b.textContent = "Copied ✓"; }
       catch { b.textContent = "Copy failed"; }
       setTimeout(() => (b.textContent = old), 1600);
     });

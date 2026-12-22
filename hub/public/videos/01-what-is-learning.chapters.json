@@ -1,72 +1,107 @@
 [
  {
   "id": "hook",
-  "title": "The question",
+  "title": "You already do this",
   "start": 0.0
  },
  {
-  "id": "data",
-  "title": "The data",
-  "start": 14.367
+  "id": "whyml",
+  "title": "Why machine learning exists",
+  "start": 29.233
  },
  {
-  "id": "model",
-  "title": "A model",
-  "start": 32.167
+  "id": "data",
+  "title": "The examples",
+  "start": 59.7
+ },
+ {
+  "id": "guess",
+  "title": "Your first prediction",
+  "start": 83.9
+ },
+ {
+  "id": "line",
+  "title": "A rule for guessing",
+  "start": 112.267
  },
  {
   "id": "knobs",
-  "title": "Knobs (parameters)",
-  "start": 49.033
+  "title": "Two knobs",
+  "start": 141.867
  },
  {
-  "id": "residual",
-  "title": "How wrong?",
-  "start": 70.467
+  "id": "whynumber",
+  "title": "Why we need a score",
+  "start": 187.133
+ },
+ {
+  "id": "miss",
+  "title": "One miss",
+  "start": 208.466
+ },
+ {
+  "id": "cancel",
+  "title": "Why not just add them up?",
+  "start": 226.7
  },
  {
   "id": "square",
-  "title": "Why square it",
-  "start": 89.867
+  "title": "Why we square",
+  "start": 252.567
  },
  {
   "id": "loss",
-  "title": "The loss",
-  "start": 110.1
+  "title": "One number for wrong",
+  "start": 293.0
+ },
+ {
+  "id": "checkpoint",
+  "title": "Quick recap",
+  "start": 325.967
  },
  {
   "id": "predict",
-  "title": "Your guess",
-  "start": 124.667
+  "title": "Will it go up or down?",
+  "start": 340.467
  },
  {
   "id": "tune",
-  "title": "Turning the knobs",
-  "start": 137.267
+  "title": "This is learning",
+  "start": 360.3
  },
  {
-  "id": "landscape",
-  "title": "The loss landscape",
-  "start": 155.3
- },
- {
-  "id": "minimum",
-  "title": "The lowest point",
-  "start": 176.5
+  "id": "map",
+  "title": "A map of every line",
+  "start": 399.9
  },
  {
   "id": "search",
-  "title": "Why search is hard",
-  "start": 188.9
+  "title": "Why not try everything?",
+  "start": 433.267
+ },
+ {
+  "id": "downhill",
+  "title": "Walking downhill",
+  "start": 468.233
+ },
+ {
+  "id": "careful",
+  "title": "Why you still have to think",
+  "start": 502.033
+ },
+ {
+  "id": "role",
+  "title": "Your job when AI writes the code",
+  "start": 526.066
  },
  {
   "id": "recap",
-  "title": "Recap",
-  "start": 219.033
+  "title": "The whole idea",
+  "start": 549.4
  },
  {
   "id": "outro",
   "title": "Your turn",
-  "start": 239.133
+  "start": 573.366
  }
 ]
