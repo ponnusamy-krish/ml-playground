@@ -5,7 +5,8 @@ Design rules: [docs/how-we-teach.md](../docs/how-we-teach.md).
 
 ```
 videos/
-├── kit.py                  shared Manim toolkit: palette, NarratedScene (sentence-level sync), countdown
+├── kit.py                  shared Manim toolkit: palette, NarratedScene (sentence-level sync), countdown,
+│                           LessonScene (clear_all, show, fade, pulse), box, person, NumGrid (a matrix)
 ├── build.py                voice → render → mix → mux → hub/public/videos/<id>.{mp4,vtt,jpg,chapters.json}
 ├── tts/                    separate uv env (Python 3.14 + CUDA torch) for Chatterbox
 │   └── narrate.py          script.md → audio, with Whisper check + retakes and pace control
@@ -33,7 +34,8 @@ First run on a machine: `uv sync --project videos/tts` (downloads Chatterbox and
   same time (`--jobs N` to change how many), then joins them. Put shared objects in `prepare()`.
 - `LATE 1.2s: [loss] sentence 3` in the output means an animation is too long and the picture has fallen
   behind the voice. Shorten the animations before that sentence.
-- `Indicate(...)` on a temporary object leaves it on screen. Use `self.pulse(...)` (see Module 01's scene).
+- `Indicate(...)` on a temporary object leaves it on screen. Use `self.pulse(...)`.
+- Start new scenes from `LessonScene`, and end every chapter with `self.clear_all()` so parts stay independent.
 
 ## Voice settings
 

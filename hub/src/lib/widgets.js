@@ -197,7 +197,7 @@ export async function lessonVideo(section, videoId, { onWatched } = {}) {
       video.playbackRate = +b.dataset.speed;
       section.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("on", x === b));
     }));
-  const cc = section.querySelector("#cc");
+  const cc = section.querySelector("#cc, [data-cc]");
   cc?.addEventListener("change", () => { if (video.textTracks[0]) video.textTracks[0].mode = cc.checked ? "showing" : "hidden"; });
 
   let fired = false;
@@ -260,6 +260,39 @@ export function spotTheBug(el, cfg, s) {
     if (answers[i] !== undefined) show(i);
   });
   finish();
+}
+
+/** Build a complete video player (speed, captions, chapters) inside el. Files come from /videos/<videoId>.* */
+export function videoCard(el, videoId, opts = {}) {
+  el.className = "card video-card";
+  el.innerHTML = `
+    <video controls preload="metadata" playsinline poster="/videos/${videoId}.jpg">
+      <source src="/videos/${videoId}.mp4" type="video/mp4">
+      <track kind="captions" src="/videos/${videoId}.vtt" srclang="en" label="English">
+    </video>
+    <div class="row video-tools">
+      <span class="small muted">Speed</span>
+      <button data-speed="0.75">0.75×</button><button data-speed="1" class="on">1×</button><button data-speed="1.25">1.25×</button>
+      <label class="toggle small" style="margin-left:12px"><input type="checkbox" data-cc> captions</label>
+    </div>
+    <div class="chapters"></div>`;
+  return lessonVideo(el, videoId, opts);
+}
+
+/**
+ * Missions: small goals that tick themselves off. Returns done(id).
+ * onChange(count) runs with the number of finished missions, also on page load.
+ */
+export function missions(s, ids, onChange) {
+  const finished = new Set(ids.filter((id) => s.get(id)));
+  const paint = (id) => document.getElementById(id).classList.add("done");
+  finished.forEach(paint);
+  if (finished.size) onChange?.(finished.size);
+  return (id) => {
+    if (finished.has(id)) return;
+    finished.add(id); s.set(id, true); paint(id);
+    onChange?.(finished.size);
+  };
 }
 
 /** Copy-to-clipboard for any button with data-copy="text", or data-copy-from="element id". */

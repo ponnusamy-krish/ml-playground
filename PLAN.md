@@ -100,7 +100,7 @@ Rough time at a steady pace (8 to 12 h/week): **Stage 1 ≈ 3 weeks, Stage 2 ≈
 | # | Module | You will *see* | You will *understand* | You will *direct AI to build, then check* |
 |---|---|---|---|---|
 | 01 | **What is learning?** | Drag a line through points; squared errors drawn as actual squares that shrink as you fit | Loss = average squared error | A program that finds the best line, plus three versions with a hidden mistake to catch |
-| 02 | **Vectors & matrices** | A grid being bent by a matrix; dot product as a shadow (projection); determinant as area | Matrix × vector, matrix × matrix as composition, eigenvectors as "directions that don't turn" | Image transforms with matrices |
+| 02 | **Vectors & matrices** | A grid being bent by a matrix; dot product as a shadow (projection); determinant as area | Matrix × vector, matrix × matrix as composition, eigenvectors as "directions that don't turn" | A movie recommender, and one matrix that reads handwritten digits |
 | 03 | **Calculus & gradients** | Tangent line riding a curve; gradient arrows on a contour map; a computation graph with values flowing | Derivative, partial derivative, gradient, **chain rule** | A slope checker that tests AI's calculus against plain arithmetic |
 | 04 | **Probability & statistics** | Sampling histograms converging; Bayes as overlapping areas; Gaussians you stretch | Expectation, variance, Bayes, **maximum likelihood → why MSE and cross-entropy exist** | Coin and dice simulators, MLE fitter |
 | 05 | **Optimization** | A ball rolling down 2D loss landscapes; plain GD vs momentum vs Adam racing; learning-rate slider that makes it explode | Update rules for GD, SGD, momentum, Adam | All four optimizers racing on the same surface; you predict the winner first |
@@ -206,4 +206,5 @@ machine_learning_env/
 
 - **Stage 0: done.** Python 3.13 + PyTorch 2.14 (CUDA 13) via `uv`, hub, `CLAUDE.md`, `progress.md`, `lib/gpu_check.py`.
 - **Module 01: built** (second version: beginner-friendly, about 10 minutes of video, no hand-coding). Hub page `hub/modules/01-what-is-learning/`, notebook and card in `modules/01-what-is-learning/`.
+- **Module 02: built.** Two videos (vectors, matrices), hub page `hub/modules/02-vectors-matrices/`, lab and card in `modules/02-vectors-matrices/`.
 - Next modules are built one at a time, on request ("build module 02").

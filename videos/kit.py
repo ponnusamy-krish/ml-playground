@@ -25,8 +25,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from manim import (
-    DOWN, LEFT, ORIGIN, RIGHT, TAU, UP, Arc, Circle, Create, FadeIn, FadeOut, Scene, Text,
-    ValueTracker, VGroup, always_redraw, config, linear,
+    BOLD, DOWN, LEFT, ORIGIN, RIGHT, TAU, UP, Arc, Arrow, Circle, Create, FadeIn, FadeOut, Indicate, Line,
+    RoundedRectangle, Scene, Text, ValueTracker, VGroup, always_redraw, config, linear,
 )
 
 # Hub dark-theme colours, so videos and the playground speak the same visual language.
@@ -179,3 +179,74 @@ class NarratedScene(Scene):
             encoding="utf-8",
         )
         super().tear_down()
+
+
+# ---- pieces shared by the lesson scenes (Module 02 onwards) ----------------------------
+
+def box(text, sub=None, color=None, width=3.3, height=1.5, size=30):
+    """A labelled rounded box."""
+    color = color or PALETTE["muted"]
+    r = RoundedRectangle(corner_radius=0.2, width=width, height=height, stroke_color=color, stroke_width=3).set_fill(PALETTE["bg"], 1)
+    t = T(text, size, color if color != PALETTE["muted"] else PALETTE["ink"], weight=BOLD)
+    inner = VGroup(t, T(sub, 21, PALETTE["muted"])).arrange(DOWN, buff=0.15) if sub else t
+    if inner.width > width - 0.3:
+        inner.scale_to_fit_width(width - 0.3)
+    return VGroup(r, inner.move_to(r))
+
+
+def arrow_between(a, b):
+    return Arrow(a.get_right(), b.get_left(), buff=0.12, color=PALETTE["muted"], stroke_width=5, max_tip_length_to_length_ratio=0.3)
+
+
+def person(color, s=1.0):
+    head = Circle(0.26).shift(UP * 0.42)
+    body = Arc(radius=0.48, start_angle=0, angle=TAU / 2).shift(DOWN * 0.42)
+    body.add_line_to(body.get_start())
+    return VGroup(head, body).set_fill(color, 1).set_stroke(width=0).scale(s)
+
+
+class NumGrid(VGroup):
+    """A grid of numbers in brackets. g.cell[r][c] is a number, g.row(r) and g.col(c) are groups."""
+
+    def __init__(self, rows, size=40, dx=0.95, dy=0.72, color=None, bold=False, **kw):
+        super().__init__(**kw)
+        self.cell = [[T(str(v).replace("-", "\u2212"), size, color, weight=BOLD if bold else "NORMAL").move_to([c * dx, -r * dy, 0])
+                      for c, v in enumerate(row)] for r, row in enumerate(rows)]
+        self.nums = VGroup(*[m for row in self.cell for m in row])
+        w, h = (len(rows[0]) - 1) * dx, (len(rows) - 1) * dy
+        x0, x1, y0, y1 = -0.55, w + 0.55, 0.42, -h - 0.42
+        def bracket(x, d):
+            return VGroup(Line([x + d, y0, 0], [x, y0, 0]), Line([x, y0, 0], [x, y1, 0]), Line([x, y1, 0], [x + d, y1, 0])).set_stroke(PALETTE["muted"], 4)
+        self.brackets = VGroup(bracket(x0, 0.15), bracket(x1, -0.15))
+        self.add(self.brackets, self.nums)
+        self.move_to(ORIGIN)
+
+    def row(self, r):
+        return VGroup(*self.cell[r])
+
+    def col(self, c):
+        return VGroup(*[row[c] for row in self.cell])
+
+
+class LessonScene(NarratedScene):
+    """NarratedScene with the small helpers every lesson needs."""
+
+    def clear_all(self, t=0.5):
+        mobs = list(self.mobjects)
+        for m in mobs:
+            m.clear_updaters()
+        if mobs:
+            self.play(*[FadeOut(m) for m in mobs], run_time=t)
+
+    def fade(self, *mobs, t=0.5):
+        for m in mobs:
+            m.clear_updaters()
+        self.play(*[FadeOut(m) for m in mobs], run_time=t)
+
+    def show(self, *mobs, t=0.6, **kw):
+        self.play(*[FadeIn(m, **kw) for m in mobs], run_time=t)
+
+    def pulse(self, mob, t=1.2, **kw):
+        """Highlight a temporary copy, then take it away again (Indicate alone leaves it on screen)."""
+        self.play(Indicate(mob, **kw), run_time=t)
+        self.remove(mob)

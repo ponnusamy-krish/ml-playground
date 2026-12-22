@@ -1,0 +1,92 @@
+[
+ {
+  "id": "hook",
+  "title": "A movie for tonight",
+  "start": 0.0
+ },
+ {
+  "id": "why",
+  "title": "Why we need numbers",
+  "start": 25.333
+ },
+ {
+  "id": "describe",
+  "title": "Describing a movie",
+  "start": 50.133
+ },
+ {
+  "id": "map",
+  "title": "Lists you can see",
+  "start": 83.9
+ },
+ {
+  "id": "arrow",
+  "title": "Why we draw arrows",
+  "start": 103.667
+ },
+ {
+  "id": "you",
+  "title": "You are an arrow too",
+  "start": 126.467
+ },
+ {
+  "id": "add",
+  "title": "Stretching and adding",
+  "start": 145.467
+ },
+ {
+  "id": "guess",
+  "title": "Which one fits you?",
+  "start": 185.967
+ },
+ {
+  "id": "dot",
+  "title": "One number for a match",
+  "start": 208.1
+ },
+ {
+  "id": "whydot",
+  "title": "Why multiplying works",
+  "start": 244.0
+ },
+ {
+  "id": "angle",
+  "title": "What it looks like",
+  "start": 271.667
+ },
+ {
+  "id": "trap",
+  "title": "The long arrow trap",
+  "start": 289.467
+ },
+ {
+  "id": "length",
+  "title": "How long is an arrow?",
+  "start": 315.934
+ },
+ {
+  "id": "cosine",
+  "title": "Comparing direction only",
+  "start": 343.533
+ },
+ {
+  "id": "choose",
+  "title": "Which one is right?",
+  "start": 377.766
+ },
+ {
+  "id": "bigger",
+  "title": "More than two numbers",
+  "start": 392.667
+ },
+ {
+  "id": "recap",
+  "title": "The whole idea",
+  "start": 428.834
+ },
+ {
+  "id": "outro",
+  "title": "Your turn",
+  "start": 445.967
+ }
+]

@@ -1,0 +1,322 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.397
+A friend asks you to suggest a movie.
+
+00:00:02.997 --> 00:00:06.445
+You know they love romance, and they don't care much for action.
+
+00:00:07.045 --> 00:00:09.614
+So you have an answer in about a second.
+
+00:00:10.214 --> 00:00:15.879
+A streaming app does the same for millions of people, and it has never met any of them.
+
+00:00:16.479 --> 00:00:19.004
+How can it possibly know what they like?
+
+00:00:19.604 --> 00:00:24.336
+The answer is one simple idea, and almost all of modern AI is built on it.
+
+00:00:25.333 --> 00:00:28.979
+In the last module, a machine learned by turning knobs.
+
+00:00:29.579 --> 00:00:33.980
+But everything there was already a number, like hours and scores.
+
+00:00:34.580 --> 00:00:37.644
+A movie is not a number, and neither is a person.
+
+00:00:38.244 --> 00:00:41.506
+And the only thing a computer can really do is arithmetic.
+
+00:00:42.106 --> 00:00:46.322
+So before it can learn anything, we have to describe the world in numbers.
+
+00:00:46.922 --> 00:00:49.163
+That is what this module is about.
+
+00:00:50.133 --> 00:00:52.948
+Let's describe a movie using just 2 numbers.
+
+00:00:53.548 --> 00:00:57.981
+The first number says how much action it has, from 0 to 10.
+
+00:00:58.580 --> 00:01:01.493
+The second number says how much romance it has.
+
+00:01:02.093 --> 00:01:05.825
+Rocket Chase gets 9 for action, and 1 for romance.
+
+00:01:06.425 --> 00:01:10.356
+Paris in June gets 1 for action, and 6 for romance.
+
+00:01:10.956 --> 00:01:14.834
+The order matters, because the first number always means action.
+
+00:01:15.434 --> 00:01:18.925
+A list of numbers in a fixed order is called a vector.
+
+00:01:19.525 --> 00:01:22.931
+It sounds technical, but that is all the word means.
+
+00:01:23.900 --> 00:01:26.140
+Why is a list of numbers so useful?
+
+00:01:26.740 --> 00:01:28.224
+Because we can draw it.
+
+00:01:28.824 --> 00:01:31.559
+Go right for action, and go up for romance.
+
+00:01:32.159 --> 00:01:34.846
+Now every movie has its own place on the map.
+
+00:01:35.446 --> 00:01:38.425
+Movies that are alike end up close together.
+
+00:01:39.025 --> 00:01:42.686
+Nobody told the computer that they are alike, the numbers show it.
+
+00:01:43.667 --> 00:01:47.983
+You will often see a vector drawn as an arrow, starting from zero.
+
+00:01:48.583 --> 00:01:50.654
+Why an arrow, when a dot would do?
+
+00:01:51.254 --> 00:01:53.951
+Because an arrow shows two things at once.
+
+00:01:54.551 --> 00:01:57.494
+Its direction tells you what kind of movie it is.
+
+00:01:58.094 --> 00:02:00.408
+Its length tells you how strong it is.
+
+00:02:01.008 --> 00:02:05.479
+These two point the same way, but the longer one has much more of everything.
+
+00:02:06.467 --> 00:02:08.120
+Now here's the clever part.
+
+00:02:08.720 --> 00:02:11.747
+We can describe a person with the same 2 numbers.
+
+00:02:12.347 --> 00:02:16.084
+Let's say you score 2 for action, and 8 for romance.
+
+00:02:16.684 --> 00:02:19.503
+Now you and the movies live on the same map.
+
+00:02:20.103 --> 00:02:24.472
+So finding a movie for you means finding an arrow that points your way.
+
+00:02:25.467 --> 00:02:28.270
+There are two simple things we can do with arrows.
+
+00:02:28.870 --> 00:02:33.027
+We can stretch one, by multiplying every number by the same amount.
+
+00:02:33.627 --> 00:02:37.111
+Two times the list 2 and 3 gives 4 and 6.
+
+00:02:37.711 --> 00:02:41.014
+The direction stays the same, and the length doubles.
+
+00:02:41.614 --> 00:02:46.168
+We can also add two arrows, by adding the numbers that belong together.
+
+00:02:46.768 --> 00:02:51.423
+The list 4 and 1, plus the list 1 and 3, gives 5 and 4.
+
+00:02:52.023 --> 00:02:56.708
+In the picture, you walk along the first arrow, and then along the second.
+
+00:02:57.308 --> 00:02:58.794
+Why would we want that?
+
+00:02:59.394 --> 00:03:04.994
+Because adding mixes things together, like the tastes of two friends who share one screen.
+
+00:03:05.967 --> 00:03:07.032
+Time for a guess.
+
+00:03:07.632 --> 00:03:10.611
+You are 2 for action, and 8 for romance.
+
+00:03:11.211 --> 00:03:15.117
+Which movie fits you better, Rocket Chase or Paris in June?
+
+00:03:19.117 --> 00:03:23.019
+It's Paris in June, and you probably saw that straight away.
+
+00:03:23.619 --> 00:03:27.104
+But a computer can't see it, so it needs a calculation.
+
+00:03:28.100 --> 00:03:31.591
+We want one number that is big when two arrows agree.
+
+00:03:32.191 --> 00:03:33.595
+Here is the recipe.
+
+00:03:34.195 --> 00:03:38.576
+Multiply the numbers that belong together, then add up the results.
+
+00:03:39.176 --> 00:03:44.088
+For Rocket Chase, 2 times 9 is 18, and 8 times 1 is 8.
+
+00:03:44.688 --> 00:03:46.758
+Together that makes 26.
+
+00:03:47.358 --> 00:03:52.257
+For Paris in June, 2 times 1 is 2, and 8 times 6 is 48.
+
+00:03:52.857 --> 00:03:54.670
+Together that makes 50.
+
+00:03:55.270 --> 00:03:59.838
+50 is more than 26, so the computer picks Paris in June.
+
+00:04:00.438 --> 00:04:03.008
+This recipe is called the dot product.
+
+00:04:04.000 --> 00:04:07.406
+But why do we multiply, and not just add everything?
+
+00:04:08.006 --> 00:04:11.044
+Because multiplying works like the word and.
+
+00:04:11.644 --> 00:04:16.585
+The romance part is only big if you like romance, and the movie has romance.
+
+00:04:17.185 --> 00:04:20.532
+If either one is zero, that part gives nothing at all.
+
+00:04:21.132 --> 00:04:24.866
+Then adding collects all the agreement into one number.
+
+00:04:25.466 --> 00:04:30.699
+And if you really dislike something, we use a minus number, and it pulls the match down.
+
+00:04:31.667 --> 00:04:34.396
+You can also see the dot product in the picture.
+
+00:04:34.996 --> 00:04:38.060
+When two arrows point the same way, it is large.
+
+00:04:38.660 --> 00:04:43.577
+When they make a square corner, it is exactly zero, so they have nothing in common.
+
+00:04:44.177 --> 00:04:48.497
+And when they point in opposite directions, it drops below zero.
+
+00:04:49.467 --> 00:04:52.858
+Now let's add a new movie, called Everything at Once.
+
+00:04:53.458 --> 00:04:58.783
+It has 10 for action, and 7 for romance, so there is a lot of everything.
+
+00:04:59.383 --> 00:05:03.944
+Its match with you is 20 plus 56, which makes 76.
+
+00:05:04.544 --> 00:05:08.636
+That beats Paris in June, although it points in quite a different direction.
+
+00:05:09.236 --> 00:05:10.508
+Why did that happen?
+
+00:05:11.108 --> 00:05:14.957
+Because a long arrow gets a big number almost no matter where it points.
+
+00:05:15.934 --> 00:05:18.842
+To fix this, we first need to measure length.
+
+00:05:19.442 --> 00:05:23.181
+Imagine an arrow that goes 3 to the right, and 4 up.
+
+00:05:23.781 --> 00:05:29.769
+Multiply each number by itself, and add them, which gives 9 plus 16, so 25.
+
+00:05:30.369 --> 00:05:33.851
+Then ask which number times itself makes 25.
+
+00:05:34.451 --> 00:05:37.615
+The answer is 5, so the arrow is 5 long.
+
+00:05:38.215 --> 00:05:42.538
+This is an old rule about triangles, and it works for every arrow.
+
+00:05:43.533 --> 00:05:47.281
+Now we take the dot product, and divide it by both lengths.
+
+00:05:47.881 --> 00:05:51.614
+That removes the length, and only the direction is left.
+
+00:05:52.214 --> 00:05:55.982
+The result is 1 when two arrows point exactly the same way.
+
+00:05:56.582 --> 00:05:59.186
+It is 0 when they have nothing in common.
+
+00:05:59.786 --> 00:06:02.447
+Paris in June gets almost exactly 1.
+
+00:06:03.047 --> 00:06:06.451
+Everything at Once gets only about 0.76.
+
+00:06:07.051 --> 00:06:10.370
+So now Paris in June wins, just as you would expect.
+
+00:06:10.970 --> 00:06:16.788
+This is called cosine similarity, and search engines and chatbots use it all the time.
+
+00:06:17.766 --> 00:06:20.024
+So which of the two should we use?
+
+00:06:20.624 --> 00:06:22.586
+That depends on what you want.
+
+00:06:23.186 --> 00:06:28.411
+Use the dot product when the amount matters, and cosine when only the kind matters.
+
+00:06:29.011 --> 00:06:31.688
+The computer can't make that choice for you.
+
+00:06:32.667 --> 00:06:36.015
+Of course, 2 numbers can't say much about a movie.
+
+00:06:36.615 --> 00:06:39.016
+So nothing stops us from using more.
+
+00:06:39.616 --> 00:06:43.720
+With 3 numbers, the arrows live in a room instead of on a page.
+
+00:06:44.320 --> 00:06:50.306
+With 300 numbers, nobody can picture it, but the recipe stays exactly the same.
+
+00:06:50.906 --> 00:06:58.136
+A small black and white photo is a list of 784 numbers, one for the brightness of each tiny square.
+
+00:06:58.736 --> 00:07:03.379
+In a chatbot, every word is a list of hundreds or thousands of numbers.
+
+00:07:03.979 --> 00:07:07.858
+And words with a similar meaning point in similar directions.
+
+00:07:08.834 --> 00:07:10.615
+Let's collect what you have learned.
+
+00:07:11.215 --> 00:07:16.202
+A vector is a list of numbers in a fixed order, and you can draw it as an arrow.
+
+00:07:16.802 --> 00:07:21.030
+The dot product gives one number for how well two arrows match.
+
+00:07:21.630 --> 00:07:24.981
+And cosine similarity compares only their direction.
+
+00:07:25.967 --> 00:07:27.697
+Now go and try it yourself.
+
+00:07:28.297 --> 00:07:33.115
+Scroll down, drag your own arrow, and watch the recommendations change.

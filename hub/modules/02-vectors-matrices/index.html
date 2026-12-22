@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>02 · Vectors &amp; matrices · ML Playground</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="home" href="/">← ML Playground</a>
+      <nav class="stepnav" id="stepnav"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Module 02 · Vectors &amp; matrices</div>
+      <h1>How does an app know which movie you'll like?</h1>
+      <p class="lede">It has never met you. It can't watch movies. All it can do is arithmetic. This module shows the trick that makes it work,
+        and the same trick sits inside every chatbot and image maker.</p>
+      <div class="facts">
+        <div><strong>What you need</strong>Module 01, and adding and multiplying. Nothing else.</div>
+        <div><strong>How long</strong>Two sittings of about an hour. There's a clear stopping point in the middle.</div>
+        <div><strong>What you'll be able to do</strong>Work out a recommendation by hand, read what a matrix does, and catch two easy-to-miss mistakes in AI-written code.</div>
+      </div>
+      <details class="why" style="margin-top:18px"><summary>Warm-up: two quick questions from Module 01</summary>
+        <div id="warmup" style="padding-bottom:16px"></div></details>
+    </section>
+
+    <!-- 1 PREDICT -->
+    <section class="step" id="predict">
+      <div class="step-head"><span class="step-num">1</span><div><div class="step-kind">Predict</div><h2>Pick a movie for a friend</h2></div></div>
+      <p>Your friend loves romance and doesn't care much for action. On a scale from 0 to 10, they'd give
+        <strong>action 2</strong> and <strong>romance 8</strong>. You haven't seen any of these movies, but you know what's in them.</p>
+      <div class="card" id="predict-box"></div>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="step" id="watch">
+      <div class="step-head"><span class="step-num">2</span><div><div class="step-kind">Watch</div><h2>Part 1: Vectors</h2></div></div>
+      <p>How to turn a movie, and a person, into something a computer can compare. Watch it once, then play with the same pictures below.</p>
+      <div id="video-1"></div>
+    </section>
+
+    <!-- 3 SEE -->
+    <section class="step" id="see">
+      <div class="step-head"><span class="step-num">3</span><div><div class="step-kind">See</div><h2>Be the recommendation engine</h2></div></div>
+      <p>The <span class="c-model">blue arrow is you</span>. Right means you like action, up means you like romance.
+        Left and down mean you <em>dislike</em> them. The white arrows are movies. <strong>Drag the tip of your arrow.</strong></p>
+
+      <div class="mission" id="m1"><span class="tick"></span><div><strong>Mission 1.</strong> Change your taste until <b>Rocket Chase</b> is the top recommendation. Loving action isn't enough, so what else has to change?</div></div>
+      <div class="mission" id="m2"><span class="tick"></span><div><strong>Mission 2.</strong> Find a taste that gives <b>Paris in June</b> a score of exactly 0. What angle do the two arrows make?</div></div>
+      <div class="mission" id="m3"><span class="tick"></span><div><strong>Mission 3.</strong> Press “Back to 2 and 8”, then switch to “direction only”. Which movie loses first place, and why?</div></div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card"><svg id="match-plot"></svg></div>
+        <div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <div class="stat"><span class="label">You</span><span class="value" id="you-val" style="font-size:1.4rem;color:var(--model)"></span></div>
+              <button id="you-reset">Back to 2 and 8</button>
+            </div>
+            <div class="row" style="margin-top:12px" id="mode">
+              <span class="small muted">Compare using</span>
+              <button data-mode="dot" class="on">dot product</button><button data-mode="cos">direction only</button>
+            </div>
+            <div id="ranking" class="ranking"></div>
+          </div>
+        </div>
+      </div>
+      <details class="why"><summary>Why multiply? Why not just add your numbers to the movie's numbers?</summary>
+        <p>Multiplying works like the word <b>and</b>. The romance part is only big if <em>you</em> like romance <b>and</b> <em>the movie</em> has romance.
+          If you just added, a movie full of action would score well even for someone who gives action a 0.</p></details>
+      <details class="why"><summary>Why does “Everything at Once” win with the dot product?</summary>
+        <p>Its arrow is very long: it has a lot of everything. Long arrows collect big scores almost wherever they point.
+          “Direction only” divides that length away. Neither is wrong. Do you want <em>the most</em> of what you like, or something that is <em>your kind</em> of movie?</p></details>
+
+      <h3>Mixing tastes</h3>
+      <p>Two friends share one screen. <strong>Adding their arrows mixes their tastes.</strong> Walk along the first arrow, then along the second, and see where you end up.</p>
+      <div class="mission" id="m4"><span class="tick"></span><div><strong>Mission 4.</strong> Drag the two arrows so their sum lands on the green star at (7, 6). There are many ways to do it.</div></div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card"><svg id="add-plot"></svg></div>
+        <div class="card">
+          <table class="vocab worked" id="add-table"></table>
+          <p class="small muted" style="margin:10px 0 0">Add the numbers that belong together: action with action, romance with romance. Never across.</p>
+        </div>
+      </div>
+
+      <h3>More than two numbers: teach it to read</h3>
+      <p>A picture is a list of numbers too: 1 for a filled square, 0 for an empty one. This tiny picture is a vector with 25 numbers.
+        You can't draw it as an arrow any more, but <strong>the recipe is exactly the same</strong>.</p>
+      <div class="mission" id="m5"><span class="tick"></span><div><strong>Mission 5.</strong> Draw one of the three shapes, a bit messy on purpose. Can the computer still tell which one it is?</div></div>
+      <div class="grid-even" style="margin-top:14px">
+        <div class="card">
+          <div class="pixels" id="pad" role="group" aria-label="Drawing pad, 5 by 5 squares"></div>
+          <div class="row" style="margin-top:12px"><button id="pad-clear">Clear</button><button id="pad-example">Draw a messy one for me</button></div>
+          <div class="small muted" style="margin-top:12px">What the computer sees:</div>
+          <div class="mono small" id="pad-list" style="word-break:break-all"></div>
+        </div>
+        <div class="card">
+          <div class="small muted" style="margin-bottom:8px">How closely your drawing points the same way as each shape it knows</div>
+          <div id="pad-scores"></div>
+          <div id="pad-verdict" class="callout" style="margin-bottom:0"></div>
+        </div>
+      </div>
+      <details class="why"><summary>Is that how real AI reads?</summary>
+        <p>It's a first version of it. Here the three shapes were chosen by hand. A real network <em>learns</em> its own patterns from examples,
+          using the loss from Module 01, and it uses many layers of them. But “compare my input with a pattern using a dot product” is happening at every step.</p></details>
+
+      <div class="stop"><strong>A good place to stop.</strong> That was vectors. Your progress is saved, so come back for matrices whenever you like.</div>
+
+      <h2 style="margin-top:36px">Part 2: Matrices</h2>
+      <p>From one person and one movie to everybody at once. Then the same grid of numbers turns into a machine that bends pictures.</p>
+      <div id="video-2"></div>
+
+      <h3>The matrix machine</h3>
+      <p>The four numbers are the whole machine. The <span class="c-model">blue arrow</span> shows where “1 step right” lands, and the
+        <span style="color:var(--param);font-weight:600">purple arrow</span> shows where “1 step up” lands. <strong>Drag either arrow</strong> and the house follows.</p>
+      <div class="mission" id="m6"><span class="tick"></span><div><strong>Mission 6.</strong> Turn the house upside down.</div></div>
+      <div class="mission" id="m7"><span class="tick"></span><div><strong>Mission 7.</strong> Squash the house completely flat. What do the two arrows have in common when it happens?</div></div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card"><svg id="machine"></svg></div>
+        <div class="card">
+          <div class="row" style="gap:18px;align-items:center">
+            <div class="matrix" aria-label="the matrix">
+              <span id="mx-a"></span><span id="mx-b"></span><span id="mx-c"></span><span id="mx-d"></span>
+            </div>
+            <div class="small" style="flex:1;min-width:150px"><span class="c-model">First column</span>: where “right” lands.<br>
+              <span style="color:var(--param);font-weight:600">Second column</span>: where “up” lands.</div>
+          </div>
+          <div class="stat" style="margin-top:14px"><span class="label">Size of the house compared to before</span><span class="value" id="mx-area" style="font-size:1.5rem"></span></div>
+          <p class="small" id="mx-note" style="min-height:3em"></p>
+          <div class="row" id="presets"></div>
+        </div>
+      </div>
+
+      <h3>Two machines in a row</h3>
+      <p>Pick two machines. On the left the first one goes first. On the right they are swapped. Do you end up with the same house?</p>
+      <div class="mission" id="m8"><span class="tick"></span><div><strong>Mission 8.</strong> Most pairs give different results. Find two <em>different</em> machines where the order doesn't matter.</div></div>
+      <div class="card" style="margin-top:14px">
+        <div class="row">
+          <label class="small">First machine <select id="ord-a"></select></label>
+          <label class="small">Second machine <select id="ord-b"></select></label>
+          <strong id="ord-verdict" style="margin-left:auto"></strong>
+        </div>
+        <div class="grid-even" style="margin-top:12px">
+          <div><div class="small muted" id="ord-l1"></div><svg id="ord-1"></svg></div>
+          <div><div class="small muted" id="ord-l2"></div><svg id="ord-2"></svg></div>
+        </div>
+      </div>
+      <details class="why"><summary>Why does this matter for AI?</summary>
+        <p>A neural network is a long row of machines like these. If AI-written code applies them in the wrong order, it can still run and give an answer.
+          The answer is simply wrong. With normal numbers 2 × 3 = 3 × 2, so this surprises almost everyone the first time.</p></details>
+    </section>
+
+    <!-- 4 MATHS -->
+    <section class="step" id="derive">
+      <div class="step-head"><span class="step-num">4</span><div><div class="step-kind">Maths</div><h2>The same things with real numbers</h2></div></div>
+      <h3 style="margin-top:0">Everyone and every movie, in one table</h3>
+      <p>Three people on the left, four movies on top. <strong>Click any answer</strong> to see where it comes from: always one row meeting one column.</p>
+      <div class="card" style="overflow-x:auto"><table class="mult" id="mult"></table>
+        <div class="callout" id="mult-how" style="margin-bottom:0"></div></div>
+
+      <h3>How long is an arrow, and how do we remove the length?</h3>
+      <div class="card">
+        <table class="vocab worked">
+          <thead><tr><th>Step</th><th>You (2, 8)</th><th>Paris in June (1, 6)</th></tr></thead>
+          <tbody>
+            <tr><td>Multiply each number by itself, then add</td><td>4 + 64 = 68</td><td>1 + 36 = 37</td></tr>
+            <tr><td>Which number times itself gives that? (the square root, √)</td><td>√68 ≈ <b class="c-model">8.25</b></td><td>√37 ≈ <b>6.08</b></td></tr>
+            <tr><td>Dot product: 2 × 1 + 8 × 6</td><td colspan="2"><b>50</b></td></tr>
+            <tr><td>Divide the dot product by both lengths</td><td colspan="2">50 ÷ (8.25 × 6.08) = 50 ÷ 50.16 ≈ <b style="color:var(--best)">1.00</b></td></tr>
+          </tbody>
+        </table>
+        <p class="small muted" style="margin:10px 0 0">Almost exactly 1, so the two arrows point almost exactly the same way. Try it for Everything at Once (10, 7):
+          its length is about 12.21 and its dot product with you is 76. <button id="cos-show" style="padding:2px 10px">Show the answer</button> <b id="cos-answer"></b></p>
+      </div>
+
+      <h3>Do the shapes fit?</h3>
+      <p>Before you multiply two grids, look at the two numbers in the middle. Every number in a row needs a partner in the column.</p>
+      <div class="card">
+        <div class="shapes" id="shapes"></div>
+        <div id="shape-note" class="callout" style="margin-bottom:0"></div>
+      </div>
+
+      <h3>Now in shorthand</h3>
+      <p>Nothing new here, only shorter ways to write what you just did. <span class="hint">Move your mouse over a symbol to see it in the picture.</span></p>
+      <div class="grid-2">
+        <div class="math-steps" id="math">
+          <div class="math-step">
+            <div class="title">A vector</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-va}{\mathbf{a}} = (2,\, 8) \qquad \htmlClass{hl-vb}{\mathbf{b}} = (1,\, 6)"></div>
+            <p class="say">a is the list 2, 8 (you). b is the list 1, 6 (the movie).</p>
+            <p>Bold letters mean “this is a whole list, not one number”.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">The dot product</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-va}{\mathbf{a}} \cdot \htmlClass{hl-vb}{\mathbf{b}} = a_1 b_1 + a_2 b_2"></div>
+            <p class="say">multiply the partners, then add</p>
+            <p>The small 1 and 2 only say which number in the list: first, second.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">The length</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-len}{\lVert \mathbf{a} \rVert} = \sqrt{a_1^2 + a_2^2}"></div>
+            <p class="say">length = square root of (each number times itself, added up)</p>
+          </div>
+          <div class="math-step">
+            <div class="title">Cosine similarity</div>
+            <div class="tex" data-tex-display="\htmlClass{hl-ang}{\cos\theta} = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}"></div>
+            <p class="say">dot product ÷ both lengths</p>
+            <p><span data-tex="\theta"></span> (“theta”) is the angle between the arrows. 1 = same direction, 0 = square corner, −1 = opposite.</p>
+          </div>
+          <div class="math-step">
+            <div class="title">A matrix times a vector</div>
+            <div class="tex" data-tex-display="\begin{bmatrix} 2 & 8 \\ 9 & 1 \\ 5 & 5 \end{bmatrix}\begin{bmatrix} 1 \\ 6 \end{bmatrix} = \begin{bmatrix} 2\cdot1 + 8\cdot6 \\ 9\cdot1 + 1\cdot6 \\ 5\cdot1 + 5\cdot6 \end{bmatrix} = \begin{bmatrix} 50 \\ 15 \\ 35 \end{bmatrix}"></div>
+            <p class="say">each row meets the column once</p>
+          </div>
+        </div>
+        <div class="sticky"><div class="card"><svg id="sym-plot"></svg></div></div>
+      </div>
+
+      <details class="why"><summary>What does this have to do with Module 01?</summary>
+        <p>Your model was <em>steepness × hours + starting point</em>. With more clues (hours studied, hours slept, practice tests), each clue gets its own knob:
+          <em>knob₁ × clue₁ + knob₂ × clue₂ + knob₃ × clue₃ + starting point</em>. The first three terms are a <b>dot product</b> of knobs and clues.
+          So one row of a matrix is the set of knobs of one small model, and a matrix with 100 rows is 100 small models side by side.</p></details>
+      <details class="why deeper"><summary>Go deeper (optional): one number that says “this got squashed”</summary>
+        <div class="tex" data-tex-display="\det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = a\,d - b\,c"></div>
+        <p>The <em>determinant</em> tells you how many times bigger areas become. 2 means twice as big. 0 means everything is squashed flat and information is lost.
+          A minus sign means the picture has been flipped over, like in a mirror. The matrix machine above shows it as “size of the house”.</p></details>
+      <details class="why deeper"><summary>Go deeper (optional): arrows that refuse to turn</summary>
+        <p>Most arrows change direction when a matrix moves them. A few only get longer or shorter. Those are called <em>eigenvectors</em>, and how much they stretch
+          is their <em>eigenvalue</em>. Try it: press <b>Lean</b> in the matrix machine. The arrow pointing right doesn't turn at all, so it's an eigenvector.
+          They come back in Module 11, where they show the most important directions in your data.</p></details>
+
+      <h3>The words you now know</h3>
+      <div class="card" style="padding:6px 12px">
+        <table class="vocab">
+          <tr><th>Word</th><th>What it means</th><th>In our example</th></tr>
+          <tr><td><strong>Vector</strong></td><td>A list of numbers in a fixed order. You can draw it as an arrow.</td><td>(2, 8): action, romance</td></tr>
+          <tr><td><strong>Feature</strong></td><td>What one of the numbers stands for</td><td>“how much romance”</td></tr>
+          <tr><td><strong>Dot product</strong></td><td>One number for how well two vectors match</td><td>you and Paris in June: 50</td></tr>
+          <tr><td><strong>Length</strong> (or norm)</td><td>How long the arrow is</td><td>yours is about 8.25</td></tr>
+          <tr><td><strong>Cosine similarity</strong></td><td>How much two arrows point the same way, ignoring length</td><td>almost 1</td></tr>
+          <tr><td><strong>Matrix</strong></td><td>A grid of numbers</td><td>3 people × 2 features</td></tr>
+          <tr><td><strong>Shape</strong></td><td>How many rows, then how many columns</td><td>3 by 2</td></tr>
+          <tr><td><strong>Embedding</strong></td><td>A vector that stands for a word, a picture or a person</td><td>your taste (2, 8) is a tiny one</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 BUILD WITH AI -->
+    <section class="step" id="build">
+      <div class="step-head"><span class="step-num">5</span><div><div class="step-kind">Build with AI</div><h2>Direct a recommendation engine</h2></div></div>
+      <p>Claude writes the code in seconds. You know what it should do, so you can tell if it does it. Same four steps as last time: <strong>ask, read, check, judge.</strong></p>
+
+      <h3>Ask</h3>
+      <div class="card" id="ask-predict"></div>
+      <div class="card">
+        <p style="margin-top:0"><strong>Try it for real.</strong> Copy this and paste it into your chat with Claude.</p>
+        <pre class="request" id="request">In the Module 02 notebook, build a small movie recommender.
+
+Every person and every movie is a list of 2 numbers in this order: action, romance.
+People: You (2, 8), Sam (9, 1), Ana (5, 5).
+Movies: Rocket Chase (9, 1), Paris in June (1, 6), Everything at Once (10, 7), Slow Tuesday (2, 1).
+
+Score every person with every movie in one matrix multiplication.
+Show the table with names on the rows and columns, once with the dot product and once with cosine similarity.
+Print the shape of every grid. Explain each line in plain English.
+Then ask me to check one number by hand.</pre>
+        <button data-copy-from="request">Copy the request</button>
+      </div>
+
+      <h3>Read</h3>
+      <p>The heart of what comes back is only three lines. In Python, the sign <b>@</b> means “multiply two grids, rows meeting columns”.</p>
+      <div class="card codewalk">
+        <div><code>people.shape, movies.shape</code><span>Shows <b>(3, 2)</b> and <b>(4, 2)</b>: 3 people and 4 movies, with 2 numbers each.</span></div>
+        <div><code>scores = people @ movies.T</code><span><b>.T</b> turns the movie grid on its side, from 4 by 2 to 2 by 4. Now the middle numbers match, and the answer is 3 by 4.</span></div>
+        <div><code>lengths = sqrt(sum(movies * movies))</code><span>The length of every arrow. A plain <b>*</b> multiplies number by number, with no adding.</span></div>
+        <div><code>best = argmax(scores[0])</code><span>In your row (row 0, because Python counts from 0), which column has the biggest number?</span></div>
+      </div>
+
+      <h3>Check</h3>
+      <p>Three versions an AI might give you, for scoring <b>Paris in June (1, 6)</b> for all three people. You already know the right answers from the table:
+        <b>50, 15 and 35</b>. None of these shows an error.</p>
+      <div id="bugs"></div>
+
+      <h3>Judge</h3>
+      <div class="card" id="judge-predict"></div>
+
+      <div class="card" style="margin-top:16px">
+        <p style="margin-top:0"><strong>The lab.</strong> The finished recommender, plus real handwritten digits: each one is a list of 64 numbers, and the computer finds its look-alikes
+          with the same dot product. Say “open the Module 02 lab” to Claude, or run:</p>
+        <div class="row"><code>uv run marimo edit modules/02-vectors-matrices/notebook.py --watch</code>
+          <button data-copy="uv run marimo edit modules/02-vectors-matrices/notebook.py --watch">Copy</button></div>
+      </div>
+    </section>
+
+    <!-- 6 BREAK -->
+    <section class="step" id="break">
+      <div class="step-head"><span class="step-num">6</span><div><div class="step-kind">Break</div><h2>One careless number ruins everything</h2></div></div>
+      <p>The app wants to show “more like <b>Paris in June</b>”. It looks for the movie whose list of numbers is closest.
+        Then someone suggests: “Let's also use the running time in minutes. More information is always better!”</p>
+      <div class="card" id="break-predict"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="row" id="feat-mode">
+          <button data-f="two" class="on">Action and romance only</button>
+          <button data-f="raw">Add minutes</button>
+          <button data-f="scaled">Add minutes, squeezed to 0–10</button>
+        </div>
+        <div style="overflow-x:auto"><table class="vocab worked" id="feat-table" style="margin-top:12px"></table></div>
+        <div id="feat-note" class="callout" style="margin-bottom:0"></div>
+      </div>
+      <details class="why"><summary>Why did the minutes take over?</summary>
+        <p>Action and romance go from 0 to 10, so they can differ by at most 10. Running times can differ by 50 or more. The computer doesn't know that a difference of
+          15 minutes hardly matters, and a difference of 5 in romance matters a lot. It only sees that 15 is bigger than 5.
+          Putting every feature on the same scale is called <em>feature scaling</em>, and forgetting it is one of the most common mistakes in machine learning.</p></details>
+    </section>
+
+    <!-- 7 CHECK -->
+    <section class="step" id="check">
+      <div class="step-head"><span class="step-num">7</span><div><div class="step-kind">Check</div><h2>See what stuck</h2></div></div>
+      <div class="card" id="quiz"></div>
+      <h3>Explain it back</h3>
+      <div class="card" id="teachback"></div>
+    </section>
+
+    <!-- 8 CARD -->
+    <section class="step" id="card">
+      <div class="step-head"><span class="step-num">8</span><div><div class="step-kind">Card</div><h2>Keep this</h2></div></div>
+      <div class="card">
+        <div class="grid-even">
+          <div>
+            <h3 style="margin-top:0">The ideas</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li><strong>Vector</strong>: a list of numbers in a fixed order. Also an arrow.</li>
+              <li><strong>Dot product</strong>: multiply the partners, add up. Big = good match.</li>
+              <li><strong>Cosine</strong>: the same, but only direction counts.</li>
+              <li><strong>Matrix</strong>: a grid. Many dot products at once, or a machine that moves points.</li>
+              <li><strong>Reading a machine</strong>: column 1 is where “right” lands, column 2 is where “up” lands.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Before you trust AI's answer</h3>
+            <ul style="padding-left:1.2em;margin:0">
+              <li>Are the shapes what I expect?</li>
+              <li>Did I work out one number by hand?</li>
+              <li>Are the numbers in the same order everywhere?</li>
+              <li>Are all features on a similar scale?</li>
+              <li>Should long arrows win, or only direction?</li>
+            </ul>
+          </div>
+        </div>
+        <p class="small muted" style="margin-bottom:0">Saved as <code>modules/02-vectors-matrices/card.md</code>.</p>
+        <div class="row" style="margin-top:10px"><button class="primary" id="card-done">Module complete ✓</button>
+          <span class="small muted">Next: <strong>03 Calculus &amp; gradients</strong>, or how to tell which way is downhill. Say “build module 03” to Claude.</span></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Module 02 · ML Playground</footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

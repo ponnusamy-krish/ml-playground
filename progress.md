@@ -5,7 +5,7 @@ _Updated by Claude after every Check / teach-back. Read this first each session.
 ## Current position
 
 - **Stage:** 1, Foundations
-- **Next up:** Module 01, What is learning? (built, not yet started)
+- **Next up:** finish Module 01 (no Check or teach-back recorded yet), then Module 02, Vectors & matrices (built, not yet started)
 
 ## Modules
 
@@ -13,7 +13,7 @@ _Updated by Claude after every Check / teach-back. Read this first each session.
 |---|---|---|---|---|
 | 00 | Setup & GPU check | done | | |
 | 01 | What is learning? | ready | | |
-| 02 | Vectors & matrices | not built | | |
+| 02 | Vectors & matrices | ready | | |
 | 03 | Calculus & gradients | not built | | |
 | 04 | Probability & stats | not built | | |
 | 05 | Optimization | not built | | |

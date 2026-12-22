@@ -1,0 +1,82 @@
+[
+ {
+  "id": "hook",
+  "title": "Not one person, but millions",
+  "start": 0.0
+ },
+ {
+  "id": "grid",
+  "title": "A grid of numbers",
+  "start": 24.733
+ },
+ {
+  "id": "times",
+  "title": "A matrix times a vector",
+  "start": 55.033
+ },
+ {
+  "id": "all",
+  "title": "Everyone and every movie",
+  "start": 94.033
+ },
+ {
+  "id": "shapes",
+  "title": "The shapes have to fit",
+  "start": 125.797
+ },
+ {
+  "id": "layer",
+  "title": "The link to learning",
+  "start": 162.33
+ },
+ {
+  "id": "machine",
+  "title": "A machine that moves things",
+  "start": 203.063
+ },
+ {
+  "id": "read",
+  "title": "How to read a matrix",
+  "start": 224.763
+ },
+ {
+  "id": "kinds",
+  "title": "What matrices can do",
+  "start": 262.597
+ },
+ {
+  "id": "guess",
+  "title": "Read this one",
+  "start": 281.43
+ },
+ {
+  "id": "order",
+  "title": "Why the order matters",
+  "start": 302.33
+ },
+ {
+  "id": "flat",
+  "title": "When information gets lost",
+  "start": 337.23
+ },
+ {
+  "id": "inside",
+  "title": "Inside a chatbot",
+  "start": 369.53
+ },
+ {
+  "id": "role",
+  "title": "Your job",
+  "start": 397.33
+ },
+ {
+  "id": "recap",
+  "title": "The whole idea",
+  "start": 418.63
+ },
+ {
+  "id": "outro",
+  "title": "Your turn",
+  "start": 436.297
+ }
+]

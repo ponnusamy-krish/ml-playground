@@ -15,6 +15,7 @@ The full roadmap is in `PLAN.md`. Where the learner is right now is in `progress
 
 ## Beginner rules (apply to pages, videos, notebooks, cards and chat)
 
+0. **One everyday story per module** that carries every idea (Module 01: exam scores, Module 02: picking a movie).
 1. **Why first.** Start each idea with the problem it solves ("the misses cancel out, so...").
 2. **No word before its explanation.** Plain word first, then the proper name: "the miss (its proper name is the *residual*)".
 3. **Everyday example → picture → real numbers → symbol.** Never start with a formula.
@@ -27,7 +28,8 @@ The full roadmap is in `PLAN.md`. Where the learner is right now is in `progress
 The research behind it, and the rules for videos: `docs/how-we-teach.md`. Follow it.
 
 1. **Predict**: a common-sense question that needs no new vocabulary. The learner commits to a guess.
-2. **Watch**: a narrated Manim video of about 10 minutes (`videos/<id>/`, see `videos/README.md`),
+2. **Watch**: a narrated Manim video of about 10 minutes (`videos/<id>/`, see `videos/README.md`). If a module has
+   two big ideas, make two videos (`videos/<id>-1`, `<id>-2`), each followed by its own practice, with a stopping point in between,
    using the same pictures and colours as the explorable that follows.
 3. **See**: a browser explorable (sliders, dragging, animation) in the hub, with small numbered missions.
 4. **Maths** (section id `derive`): work it out with 3 real numbers first, then the same thing in symbols
@@ -74,8 +76,8 @@ data/                      downloaded datasets (git-ignored)
 Module ids look like `01-what-is-learning`. Use the same id in `hub/modules/`, `modules/`
 and `hub/src/modules.js`.
 
-When building a new module page, copy the structure of `hub/modules/01-what-is-learning/`:
-same sections, same widgets (including `why` folds and `spotTheBug`), same design system. Maths uses KaTeX with
+When building a new module page, copy the structure of `hub/modules/02-vectors-matrices/`:
+same sections, same widgets (including `why` folds, `missions`, `videoCard` and `spotTheBug`), same design system. Maths uses KaTeX with
 `\htmlClass{hl-<name>}{...}` to make a term hoverable; see `src/lib/katex.js`.
 
 ## Environment

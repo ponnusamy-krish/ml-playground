@@ -77,6 +77,27 @@ export function frame(svg, o) {
   return { svg, g, top, sx, sy, layer, W, H, m };
 }
 
+/** An arrow you can move: const a = arrow(parent, { color, width }); a.set(x1, y1, x2, y2); a.color("red"). */
+export function arrow(parent, { color = "var(--ink)", width = 3 } = {}) {
+  const g = el("g", {}, parent);
+  const line = el("line", { "stroke-linecap": "round", "stroke-width": width }, g);
+  const head = el("polygon", {}, g);
+  const paint = (c) => { line.style.stroke = c; head.style.fill = c; };
+  paint(color);
+  return {
+    g,
+    color: paint,
+    set(x1, y1, x2, y2) {
+      const L = Math.hypot(x2 - x1, y2 - y1);
+      g.style.display = L < 1 ? "none" : "";
+      if (L < 1) return;
+      const h = Math.min(6 + width * 2.4, L * 0.6), ux = (x2 - x1) / L, uy = (y2 - y1) / L, bx = x2 - ux * h, by = y2 - uy * h, s = h * 0.45;
+      line.setAttribute("x1", x1); line.setAttribute("y1", y1); line.setAttribute("x2", bx); line.setAttribute("y2", by);
+      head.setAttribute("points", `${x2},${y2} ${bx - uy * s},${by + ux * s} ${bx + uy * s},${by - ux * s}`);
+    },
+  };
+}
+
 /** Convert a pointer event to SVG user coordinates. */
 export function svgPoint(svg, evt) {
   const pt = svg.createSVGPoint();
